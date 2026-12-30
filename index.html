@@ -234,11 +234,11 @@ input[type="range"]{width:100%;accent-color:var(--accent)}
 </div>
 
 <script>
-// Настоящие файлы из репозитория (положи их рядом с index.html)
+// Учитываем твои файлы с двойным расширением .jpg.jpg + обычные варианты
 const CAIN_FILES = {
-  idle:  ['cain_idle.jpg',  'cain_idle.png',  'cain_idle.jpeg',  'cain_idle.webp'],
-  happy: ['cain_happy.jpg', 'cain_happy.png', 'cain_happy.jpeg', 'cain_happy.webp'],
-  cold:  ['cain_cold.jpg',  'cain_cold.png',  'cain_cold.jpeg',  'cain_cold.webp']
+  idle:  ['./cain_idle.jpg.jpg',  './cain_idle.jpg',  './cain_idle.png',  './cain_idle.jpeg',  './cain_idle.webp'],
+  happy: ['./cain_happy.jpg.jpg', './cain_happy.jpg', './cain_happy.png', './cain_happy.jpeg', './cain_happy.webp'],
+  cold:  ['./cain_cold.jpg.jpg',  './cain_cold.jpg',  './cain_cold.png',  './cain_cold.jpeg',  './cain_cold.webp']
 };
 
 const DEFAULT_WORDS = [
@@ -329,7 +329,6 @@ function resolveCain(type, cb){
     };
     test.src = files[idx];
   }else{
-    // Если файлов нет — оставляем пустой фон, без мультяшных SVG
     resolvedCain[type] = '';
     cb('');
   }
