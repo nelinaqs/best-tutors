@@ -645,6 +645,7 @@ async function translateCainWord(word){
   txt.innerHTML = `<b>${word}</b> — ищу перевод...`;
 
   let ruVariants = [];
+
   try {
     const res = await fetch(
       'https://api.mymemory.translated.net/get?q=' +
@@ -654,14 +655,25 @@ async function translateCainWord(word){
 
     if (data?.responseData?.translatedText) {
       const main = data.responseData.translatedText.toLowerCase().trim();
-      if (main && !/NO QUERY|INVALID|MYMEMORY WARNING/i.test(main) && /[а-яё]/i.test(main)) {
+      if (
+        main &&
+        !/NO QUERY|INVALID|MYMEMORY WARNING/i.test(main) &&
+        /[а-яё]/i.test(main) &&
+        !/[a-z]/i.test(main)
+      ) {
         ruVariants.push(main);
       }
     }
+
     if (Array.isArray(data?.matches)) {
       data.matches.forEach(m => {
         const tr = (m.translation || '').toLowerCase().trim();
-        if (tr && /[а-яё]/i.test(tr) && !ruVariants.includes(tr)) {
+        if (
+          tr &&
+          /[а-яё]/i.test(tr) &&
+          !/[a-z]/i.test(tr) &&
+          !ruVariants.includes(tr)
+        ) {
           ruVariants.push(tr);
         }
       });
@@ -672,7 +684,8 @@ async function translateCainWord(word){
 
   if (ruVariants.length) {
     currentCainWord.ru = ruVariants[0];
-    txt.innerHTML = `<b>${word}</b> — ` +
+    txt.innerHTML =
+      `<b>${word}</b> — ` +
       ruVariants.map(v => `<span style="color:#ffccd5">${v}</span>`).join(' · ');
   } else {
     txt.innerHTML = `<b>${word}</b> — перевод не найден`;
