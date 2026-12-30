@@ -136,10 +136,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 .cain-msg.cain{align-self:flex-start;background:#181b26;border:1px solid #2a3042;color:#eceef4;border-bottom-left-radius:4px}
 .cain-msg.user{align-self:flex-end;background:#d92638;color:#fff;border-bottom-right-radius:4px}
 .cain-rp-action{font-style:italic;color:#9ba5c4}
-.cain-word-tap{cursor:pointer;border-bottom:1px dotted rgba(255,255,255,.3)}
-.cain-word-tap:hover{color:#ff7b88}
 .cain-typing{align-self:flex-start;font-size:12.5px;color:#8b92a8;font-style:italic;padding:4px 16px;display:none}
-.cain-translate-bar{background:#1d2130;border-bottom:1px solid #383f57;padding:8px 16px;font-size:13px;color:#eceef4;display:none;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .cain-chat-input-box{padding:10px 14px;background:#13151d;border-top:1px solid #262a38;display:flex;gap:8px}
 .cain-chat-input-box input{flex:1;background:#1a1d29;border:1px solid #30364a;color:#fff;padding:11px 14px;border-radius:14px;font-size:14.5px;outline:none}
 .cain-chat-send{background:#d92638;color:#fff;border:none;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer}
@@ -219,13 +216,6 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
     <div class="cain-chat-actions">
       <button class="cain-chat-btn-icon" onclick="resetCainChat()" title="Новый диалог">↺</button>
       <button class="cain-chat-btn-icon" onclick="closeCainChat()">✕</button>
-    </div>
-  </div>
-  <div class="cain-translate-bar" id="cainTranslateBar">
-    <span id="cainTranslateText"></span>
-    <div style="display:flex;gap:6px;align-items:center">
-      <button class="icon-btn" type="button" id="cainAddWordBtn" onclick="addCainWordToDict()" style="padding:4px 8px;font-size:12px;">+ В словарь</button>
-      <button style="background:none;border:none;color:#8b92a8;cursor:pointer;" onclick="document.getElementById('cainTranslateBar').style.display='none'">✕</button>
     </div>
   </div>
   <div class="cain-chat-messages" id="cainChatMessages"></div>
@@ -311,7 +301,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 const CAIN_FILES={idle:['./cain_idle.jpg.jpg','./cain_idle.jpg','./cain_idle.png','./cain_idle.jpeg','./cain_idle.webp'],happy:['./cain_happy.jpg.jpg','./cain_happy.jpg','./cain_happy.png','./cain_happy.jpeg','./cain_happy.webp'],cold:['./cain_cold.jpg.jpg','./cain_cold.jpg','./cain_cold.png','./cain_cold.jpeg','./cain_cold.webp']};
 const STORAGE_KEY='cain_state_v2';
 const RESTORE_WARNING='⚠️ Важно: восстановление серии стоит 100 ❤️ и списывает их, поэтому после возобновления серии стадия отношений может откатиться на одну вниз, пока снова не наберёшь 100.';
-let state=null, deck=[], currentIndex=0, isFlipped=false, currentMode='flash', selectedPopupWord=null;
+let state=null, deck=[], currentIndex=0, isFlipped=false, currentMode='flash';
 const resolvedCain={idle:null,happy:null,cold:null}, triedCain={idle:0,happy:0,cold:0};
 
 function wordKey(w){return String(w||'').trim().toLowerCase();}
@@ -588,7 +578,6 @@ function openCainChat(){
 }
 function closeCainChat(){
   document.getElementById('cainChatModal').classList.remove('open');
-  document.getElementById('cainTranslateBar').style.display='none';
 }
 function saveCainChat(){ localStorage.setItem(CAIN_CHAT_KEY, JSON.stringify(cainMessages.slice(-30))); }
 
@@ -602,145 +591,13 @@ function renderCainChat(){
       parts.forEach(part=>{
         if(part.startsWith('*')&&part.endsWith('*')){
           const span=document.createElement('span'); span.className='cain-rp-action';
-          appendCainWords(span,part); div.appendChild(span);
-        } else appendCainWords(div,part);
+          span.textContent=part; div.appendChild(span);
+        } else div.appendChild(document.createTextNode(part));
       });
     } else div.textContent=msg.content;
     box.appendChild(div);
   });
   box.scrollTop=box.scrollHeight;
-}
-
-let currentCainWord = null;
-
-function appendCainWords(container, text) {
-  const parts = text.split(/(\s+)/);
-  for (let i = 0; i < parts.length; i++) {
-    const tok = parts[i];
-    const clean = tok.replace(/^[^a-zA-Z'-]+|[^a-zA-Z'-]+$/g, '');
-    if (clean.length > 1) {
-      const w = document.createElement('span');
-      w.className = 'cain-word-tap';
-      w.textContent = tok;
-      w.onclick = () => translateCainWord(clean.toLowerCase());
-      container.appendChild(w);
-    } else {
-      container.appendChild(document.createTextNode(tok));
-    }
-  }
-}
-
-async function fetchGoogleTranslations(word) {
-  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=' + encodeURIComponent(word);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Google HTTP ' + res.status);
-  const data = await res.json();
-  const out = [];
-
-  if (Array.isArray(data?.[0])) {
-    data[0].forEach(part => {
-      if (Array.isArray(part) && part[0]) {
-        const t = String(part[0]).toLowerCase().trim();
-        if (t && /[а-яё]/i.test(t) && !/[a-z]/i.test(t)) out.push(t);
-      }
-    });
-  }
-
-  if (Array.isArray(data?.[1])) {
-    data[1].forEach(entry => {
-      if (Array.isArray(entry?.[1])) {
-        entry[1].forEach(tr => {
-          const t = String(tr).toLowerCase().trim();
-          if (t && /[а-яё]/i.test(t) && !/[a-z]/i.test(t)) out.push(t);
-        });
-      }
-    });
-  }
-
-  return out;
-}
-
-async function fetchMyMemoryTranslations(word) {
-  const out = [];
-  try {
-    const res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en|ru');
-    const data = await res.json();
-
-    if (data?.responseData?.translatedText) {
-      const main = data.responseData.translatedText.toLowerCase().trim();
-      if (main && !/NO QUERY|INVALID|MYMEMORY WARNING/i.test(main) && /[а-яё]/i.test(main) && !/[a-z]/i.test(main)) {
-        out.push(main);
-      }
-    }
-
-    if (Array.isArray(data?.matches)) {
-      data.matches.forEach(m => {
-        const tr = (m.translation || '').toLowerCase().trim();
-        if (tr && /[а-яё]/i.test(tr) && !/[a-z]/i.test(tr)) out.push(tr);
-      });
-    }
-  } catch {}
-  return out;
-}
-
-async function translateCainWord(word){
-  const bar = document.getElementById('cainTranslateBar');
-  const txt = document.getElementById('cainTranslateText');
-  bar.style.display = 'flex';
-  currentCainWord = { en: word.toLowerCase(), ru: '' };
-  txt.innerHTML = `<b>${word}</b> — ищу точный перевод...`;
-
-  let variants = [];
-
-  try {
-    variants = await fetchGoogleTranslations(word);
-  } catch {}
-
-  if (!variants.length) {
-    try {
-      variants = await fetchMyMemoryTranslations(word);
-    } catch {}
-  }
-
-  variants = [...new Set(variants.filter(Boolean))].slice(0, 5);
-
-  if (variants.length) {
-    currentCainWord.ru = variants[0];
-    txt.innerHTML =
-      `<b>${word}</b> — ` +
-      variants.map(v => `<span style="color:#ffccd5">${v}</span>`).join(' · ');
-  } else {
-    txt.innerHTML = `<b>${word}</b> — перевод не найден`;
-  }
-}
-
-function addCainWordToDict(){
-  if(!currentCainWord || !currentCainWord.en) return;
-
-  let dict = getActiveDict();
-  if(!dict){
-    const name = prompt('Создать словарь. Название:', 'Мой словарь');
-    if(!name || !name.trim()) return;
-    dict = createDefaultDictionary(name.trim(), []);
-    state.dictionaries.push(dict);
-    state.activeDictId = dict.id;
-  }
-
-  const exists = dict.words.some(v => v.en.toLowerCase() === currentCainWord.en);
-  if(exists){
-    alert('Это слово уже есть в словаре.');
-    return;
-  }
-
-  dict.words.push({
-    en: currentCainWord.en,
-    ru: currentCainWord.ru || '—'
-  });
-
-  saveState();
-  changeBlock();
-  renderDictList();
-  alert('Слово «' + currentCainWord.en + '» добавлено в словарь.');
 }
 
 function getCainSystemPrompt(){
