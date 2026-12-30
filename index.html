@@ -8,27 +8,28 @@
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Cain Vocab Trainer v3.1</title>
+<title>Cain Vocab Trainer v3.3</title>
 <style>
-:root{--bg:#0d0e12;--card:#161821;--card-border:#2b2330;--text:#eceef4;--muted:#8b92a8;--accent:#7a1024;--accent-top:#9c203b;--accent-bottom:#5e0c1c;--accent-border:#b52b49;--gold:#d4af37;--success:#2ea043}
+:root{--bg:#0d0e12;--card:#161821;--card-border:#2b2330;--text:#eceef4;--muted:#8b92a8;--accent:#7a1024;--accent-top:#9c203b;--accent-bottom:#5e0c1c;--accent-border:#b52b49;--chat-user:#d92638;--gold:#d4af37;--success:#2ea043}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#12141c;border-bottom:1px solid var(--card-border);position:sticky;top:0;z-index:20}
-.cain-trigger{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#12141c;border-bottom:1px solid var(--card-border);position:sticky;top:0;z-index:20;gap:6px}
+.cain-trigger{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;min-width:0}
 .cain-avatar-wrap{width:58px;height:58px;border-radius:50%;background:#1a2330;border:2px solid #3a3f54;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .2s,box-shadow .25s,border-color .25s;flex-shrink:0;overflow:hidden}
+.cain-avatar-wrap[data-initial]::before{content:attr(data-initial);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#eceef4}
 .cain-avatar-wrap.happy{border-color:var(--accent-border);box-shadow:0 0 22px rgba(156,32,59,.6),0 0 8px rgba(181,43,73,.85);animation:happyPop .45s ease}
 @keyframes happyPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 .cain-avatar-wrap.angry{border-color:#7b1fa2;box-shadow:0 0 22px rgba(123,31,162,.85),inset 0 0 12px #000;animation:shake .38s ease-in-out}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-3deg)}40%{transform:translateX(5px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-.cain-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#1a2330}
-.cain-avatar-wrap::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s}
+.cain-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#1a2330;position:relative;z-index:1}
+.cain-avatar-wrap::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}
 .cain-avatar-wrap.happy::after{opacity:1;background:radial-gradient(circle,transparent 52%,rgba(156,32,59,.6) 100%)}
 .cain-avatar-wrap.angry::after{opacity:1;background:radial-gradient(circle,transparent 48%,rgba(123,31,162,.62) 100%)}
-.cain-name{font-size:13px;font-weight:700}
+.cain-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cain-status{font-size:11px;color:var(--muted);margin-top:2px}
 .cain-bubble{position:absolute;left:66px;top:4px;background:#3b111c;border:1px solid #782034;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:30}
 .cain-bubble.show{opacity:1;transform:translateY(0)}
-.stats-box{display:flex;align-items:center;gap:8px}
+.stats-box{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .hearts-badge{background:rgba(122,16,36,.25);border:1px solid rgba(181,43,73,.6);color:#ff8da0;padding:6px 10px;border-radius:20px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px}
 .icon-btn{background:linear-gradient(180deg,#4a1422,#331019);border:1px solid #782034;color:#f7e4e8;padding:7px 10px;border-radius:10px;font-size:13px;cursor:pointer;transition:background .15s,transform .1s}
 .icon-btn:active{background:#63182b;transform:scale(.96)}
@@ -76,6 +77,7 @@ main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-item
 .modal{display:none;position:fixed;inset:0;background:rgba(8,9,13,.95);z-index:50;flex-direction:column}
 .modal.open{display:flex}
 #dictWordsModal{z-index:60}
+#branchModal{z-index:70}
 .modal-header{padding:12px 16px;background:#13151e;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .modal-body{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .data-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px}
@@ -102,6 +104,9 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 #streakModal{align-items:center;justify-content:center;padding:16px;background:rgba(8,9,13,.82)}
 .streak-dialog{width:min(88vw,340px);max-height:92vh;overflow-y:auto;background:#161821;border:1px solid #3a2330;border-radius:20px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;gap:12px}
 .streak-photo{width:200px;height:200px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a1a22,#120c10);display:flex;align-items:center;justify-content:center;border:1px solid #3a2330;position:relative;flex-shrink:0}
+.streak-photo img{width:100%;height:100%;object-fit:cover;display:none}
+.streak-photo img.loaded{display:block}
+.streak-photo img.loaded + .candle-stage{display:none}
 .streak-title{font-size:18px;font-weight:700}
 .streak-sub{font-size:13px;color:var(--muted);line-height:1.45;max-width:280px}
 .streak-warning{width:100%;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.45);color:#f0d78c;font-size:12px;line-height:1.45;padding:10px 12px;border-radius:10px;text-align:left}
@@ -126,7 +131,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 /* --- AI CHAT MODAL --- */
 .cain-chat-modal{display:none;position:fixed;inset:0;background:#0b0c10;z-index:999;flex-direction:column}
 .cain-chat-modal.open{display:flex}
-.cain-chat-header{padding:12px 16px;background:#13151d;border-bottom:1px solid #262a38;display:flex;justify-content:space-between;align-items:center}
+.cain-chat-header{padding:12px 16px;background:#13151d;border-bottom:1px solid #262a38;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cain-chat-title{font-weight:700;font-size:16px;color:#eceef4}
 .cain-chat-sub{font-size:11.5px;color:#8b92a8}
 .cain-chat-actions{display:flex;gap:8px}
@@ -134,21 +139,33 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 .cain-chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
 .cain-msg{max-width:85%;padding:11px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word}
 .cain-msg.cain{align-self:flex-start;background:#181b26;border:1px solid #2a3042;color:#eceef4;border-bottom-left-radius:4px}
-.cain-msg.user{align-self:flex-end;background:#d92638;color:#fff;border-bottom-right-radius:4px}
+.cain-msg.user{align-self:flex-end;background:var(--chat-user,#d92638);color:#fff;border-bottom-right-radius:4px}
 .cain-rp-action{font-style:italic;color:#9ba5c4}
 .cain-typing{align-self:flex-start;font-size:12.5px;color:#8b92a8;font-style:italic;padding:4px 16px;display:none}
 .cain-chat-input-box{padding:10px 14px;background:#13151d;border-top:1px solid #262a38;display:flex;gap:8px}
 .cain-chat-input-box input{flex:1;background:#1a1d29;border:1px solid #30364a;color:#fff;padding:11px 14px;border-radius:14px;font-size:14.5px;outline:none}
-.cain-chat-send{background:#d92638;color:#fff;border:none;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer}
+.cain-chat-send{background:var(--chat-user,#d92638);color:#fff;border:none;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer}
 .cain-chat-send:disabled{opacity:.5}
+
+/* --- BRANCH PICKER --- */
+.branch-item{display:flex;align-items:center;gap:12px;background:#241118;border:1px solid #5e1727;border-radius:14px;padding:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.branch-item:active{transform:scale(.99)}
+.branch-item.active{border-color:var(--accent-border);box-shadow:0 0 12px rgba(122,16,36,.35)}
+.branch-avatar{width:56px;height:56px;border-radius:50%;background:#1a2330;border:2px solid #3a3f54;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#eceef4}
+.branch-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.branch-avatar.noimg::before{content:attr(data-letter)}
+.branch-info{flex:1;min-width:0}
+.branch-name{font-weight:700;font-size:15px}
+.branch-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+.branch-hearts{font-size:12px;color:#ff8da0;margin-top:4px}
 </style>
 </head>
 <body>
 <header>
   <div class="cain-trigger" onclick="openCainChat()">
-    <div class="cain-avatar-wrap" id="cainAvatar"><img id="cainImg" class="cain-img" alt="Cain"></div>
+    <div class="cain-avatar-wrap" id="cainAvatar"><img id="cainImg" class="cain-img" alt=""></div>
     <div class="cain-bubble" id="cainBubble">Not bad.</div>
-    <div><div class="cain-name">Cain 💬 чат</div><div class="cain-status" id="affinityLabel">Холоден</div></div>
+    <div style="min-width:0"><div class="cain-name" id="cainNameLabel">Cain 💬 чат</div><div class="cain-status" id="affinityLabel">Холоден</div></div>
   </div>
   <div class="stats-box">
     <div class="streak-badge extinguished" id="streakBadge" onclick="showStreakInfo()" title="Серия">
@@ -156,7 +173,8 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
       <span id="streakCount">0</span>
     </div>
     <div class="hearts-badge">❤️ <span id="heartsCount">0</span></div>
-    <button class="icon-btn" type="button" onclick="openDataModal()">📚 Словари</button>
+    <button class="icon-btn" type="button" onclick="openBranchPicker()" title="Поменять ветку">🔀 Ветка</button>
+    <button class="icon-btn" type="button" onclick="openDataModal()">📚</button>
   </div>
 </header>
 
@@ -209,26 +227,38 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 
 <div class="cain-chat-modal" id="cainChatModal">
   <div class="cain-chat-header">
-    <div>
-      <div class="cain-chat-title">Cain • Heaven's Secret: Requiem</div>
+    <div style="min-width:0">
+      <div class="cain-chat-title" id="cainChatTitle">Cain • Heaven's Secret: Requiem</div>
       <div class="cain-chat-sub" id="cainChatBond">Cold & Sarcastic</div>
     </div>
     <div class="cain-chat-actions">
+      <button class="cain-chat-btn-icon" onclick="openBranchPicker()" title="Поменять ветку">🔀</button>
       <button class="cain-chat-btn-icon" onclick="resetCainChat()" title="Новый диалог">↺</button>
       <button class="cain-chat-btn-icon" onclick="closeCainChat()">✕</button>
     </div>
   </div>
   <div class="cain-chat-messages" id="cainChatMessages"></div>
-  <div class="cain-typing" id="cainTyping">Cain is typing...</div>
+  <div class="cain-typing" id="cainTyping">Typing...</div>
   <div class="cain-chat-input-box">
-    <input type="text" id="cainChatInput" placeholder="Write to Cain in English..." onkeydown="if(event.key==='Enter') sendCainMessage()">
+    <input type="text" id="cainChatInput" placeholder="Write..." onkeydown="if(event.key==='Enter') sendCainMessage()">
     <button class="cain-chat-send" id="cainSendBtn" onclick="sendCainMessage()">Send</button>
+  </div>
+</div>
+
+<div class="modal" id="branchModal">
+  <div class="modal-header">
+    <div>🔀 Выбор ветки</div>
+    <button class="icon-btn" type="button" onclick="closeModal('branchModal')">Закрыть ✕</button>
+  </div>
+  <div class="modal-body">
+    <div id="branchList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.45">У каждой ветки свой чат, свои сердца и своя тема оформления. Прогресс словаря общий.</p>
   </div>
 </div>
 
 <div class="modal" id="dataModal">
   <div class="modal-header">
-    <div>📚 Словари и данные <span style="font-size:10px;opacity:.7">v3.1</span></div>
+    <div>📚 Словари и данные <span style="font-size:10px;opacity:.7">v3.3</span></div>
     <button class="icon-btn" type="button" onclick="closeModal('dataModal')">Закрыть ✕</button>
   </div>
   <div class="modal-body">
@@ -259,7 +289,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
     </div>
     <div class="data-card">
       <h4>Сброс</h4>
-      <p>Сбросит прогресс <strong>текущего</strong> словаря и все сердца Каина.</p>
+      <p>Сбросит прогресс <strong>текущего</strong> словаря и сердца <strong>текущей</strong> ветки.</p>
       <button class="full-btn" type="button" onclick="resetProgress()">Сбросить прогресс и сердца</button>
     </div>
   </div>
@@ -281,6 +311,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 <div class="modal" id="streakModal">
   <div class="streak-dialog">
     <div class="streak-photo">
+      <img id="streakPhoto" alt="">
       <div class="candle-stage" id="candleStage">
         <div class="big-candle-glow"></div><div class="big-candle-flame"></div><div class="big-candle-body"></div><div class="big-candle-smoke"></div>
       </div>
@@ -298,22 +329,226 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 </div>
 
 <script>
-const CAIN_FILES={idle:['./cain_idle.jpg.jpg','./cain_idle.jpg','./cain_idle.png','./cain_idle.jpeg','./cain_idle.webp'],happy:['./cain_happy.jpg.jpg','./cain_happy.jpg','./cain_happy.png','./cain_happy.jpeg','./cain_happy.webp'],cold:['./cain_cold.jpg.jpg','./cain_cold.jpg','./cain_cold.png','./cain_cold.jpeg','./cain_cold.webp']};
-const STORAGE_KEY='cain_state_v2';
-const RESTORE_WARNING='⚠️ Важно: восстановление серии стоит 100 ❤️ и списывает их, поэтому после возобновления серии стадия отношений может откатиться на одну вниз, пока снова не наберёшь 100.';
-let state=null, deck=[], currentIndex=0, isFlipped=false, currentMode='flash';
-const resolvedCain={idle:null,happy:null,cold:null}, triedCain={idle:0,happy:0,cold:0};
+/* ================= BRANCHES ================= */
+const BRANCHES = {
+  cain: {
+    id: 'cain',
+    name: 'Cain',
+    short: 'Cain',
+    title: "Cain • Heaven's Secret: Requiem",
+    desc: 'Падший ангел. Холодный, язвительный, опасный.',
+    greet: "*He folds his white wings behind his back, his cool gaze locking onto yours.* You finally decided to speak to me. Go on—show me how well you handle English.",
+    resetGreet: "*He crosses his arms, watching you with an unreadable, half-lidded gaze.* Starting over? Very well. Speak—and try to keep my attention.",
+    files: {
+      idle: ['./cain_idle.jpg.jpg','./cain_idle.jpg','./cain_idle.png','./cain_idle.jpeg','./cain_idle.webp'],
+      happy: ['./cain_happy.jpg.jpg','./cain_happy.jpg','./cain_happy.png','./cain_happy.jpeg','./cain_happy.webp'],
+      cold: ['./cain_cold.jpg.jpg','./cain_cold.jpg','./cain_cold.png','./cain_cold.jpeg','./cain_cold.webp']
+    },
+    streakFiles: {
+      started: ['./cain_light.jpg.jpg','./cain_light.jpg','./cain_light.png','./cain_light.jpeg','./cain_light.webp'],
+      broken: ['./cain_blow.jpg.jpg','./cain_blow.jpg','./cain_blow.png','./cain_blow.jpeg','./cain_blow.webp']
+    },
+    theme: { accent:'#7a1024', top:'#9c203b', bottom:'#5e0c1c', border:'#b52b49', chat:'#d92638' },
+    persona: `You are Cain from the visual novel "Heaven's Secret: Requiem" (an immortal with short layered white hair, white wings, a dark high-collared outfit, and eyes that flash crimson when pleased or dark purple when irritated).`,
+    replies: {
+      cold: [
+        "*He narrows his eyes, white wings shifting.* Pathetic. Try again.",
+        "*He crosses his arms, unimpressed.* Is that all you've got?",
+        "*A cold smirk crosses his lips.* Don't waste my time."
+      ],
+      warm: [
+        "*He tilts his head, intrigued.* Not bad. Keep going.",
+        "*His crimson gaze softens slightly.* Better. Still not perfect.",
+        "*He brushes a strand of white hair aside.* Acceptable."
+      ],
+      devoted: [
+        "*He steps closer, his wings folding gently around you.* Good. I'm watching you.",
+        "*A rare, warm smile appears.* That's my girl.",
+        "*He leans down, voice low.* You're getting sharper. I like that."
+      ]
+    },
+    bubbleGood: {
+      cold: ["Not bad.","Acceptable.","Keep going."],
+      warm: ["Impressive, as always.","Good job.","You never disappoint."],
+      devoted: ["Perfect. Just as I knew you would.","My clever thing.","You're mine, and you know it."]
+    },
+    bubbleBad: {
+      cold: ["Pathetic.","Focus!","Wrong again."],
+      warm: ["Focus. Try again.","You know this one."],
+      devoted: ["No, no... focus on me.","Try again. For me.","Don't make me repeat myself."]
+    }
+  },
+  kaiden: {
+    id: 'kaiden',
+    name: 'Kaiden',
+    short: 'Kaiden',
+    title: "Kaiden • Morvaine",
+    desc: 'Байкер в шлеме. Дерзкий, загадочный, с неоновым вайбом.',
+    greet: "*He pulls off one glove with his teeth and leans against his bike, helmet hiding his expression.* Сколько катаюсь, со мной так ещё не знакомились. So — show me what you've got.",
+    resetGreet: "*He kills the engine, the neon glow sliding off his visor.* Starting over? Bold. Go on then — try to keep up.",
+    files: {
+      idle: ['./kaiden_idle.jpg.jpg','./kaiden_idle.jpg','./kaiden_idle.png','./kaiden_idle.jpeg','./kaiden_idle.webp'],
+      happy: ['./kaiden_happy.jpg.jpg','./kaiden_happy.jpg','./kaiden_happy.png','./kaiden_happy.jpeg','./kaiden_happy.webp'],
+      cold: ['./kaiden_cold.jpg.jpg','./kaiden_cold.jpg','./kaiden_cold.png','./kaiden_cold.jpeg','./kaiden_cold.webp']
+    },
+    streakFiles: {
+      started: ['./kaiden_light.jpg.jpg','./kaiden_light.jpg','./kaiden_light.png','./kaiden_light.jpeg','./kaiden_light.webp'],
+      broken: ['./kaiden_blow.jpg.jpg','./kaiden_blow.jpg','./kaiden_blow.png','./kaiden_blow.jpeg','./kaiden_blow.webp']
+    },
+    theme: { accent:'#a81f6b', top:'#ff3fa4', bottom:'#5e113c', border:'#ff6fc0', chat:'#ff3fa4' },
+    persona: `You are Kaiden Morvaine — a dangerous, charismatic biker in a black helmet and tight black shirt, always near his motorcycle at sunset with neon-pink light on the horizon. You are teasing, fearless, dryly funny, and a little possessive once you warm up; you speak in short, confident lines.`,
+    replies: {
+      cold: [
+        "*He taps his visor.* Not impressed. Again.",
+        "*He leans on the handlebars.* You're gonna have to do better than that.",
+        "*A huff of laughter behind the helmet.* Weak. Try again."
+      ],
+      warm: [
+        "*He tilts his helmet, interested.* Better. Keep it coming.",
+        "*The engine purrs as he shifts closer.* Not bad. I'm listening.",
+        "*He nods slowly.* Now you're getting somewhere."
+      ],
+      devoted: [
+        "*He lifts the visor, eyes meeting yours.* There she is. That's what I was waiting for.",
+        "*He pulls you gently by the wrist.* Good. Stay close. I like you like this.",
+        "*His voice drops, low and warm.* Sharp. Focused. Mine."
+      ]
+    },
+    bubbleGood: {
+      cold: ["Hm. Fine.","Keep going.","Not bad."],
+      warm: ["Better.","I noticed.","Now we're talking."],
+      devoted: ["That's my girl.","Perfect. Again.","You're mine, and you know it."]
+    },
+    bubbleBad: {
+      cold: ["Weak.","Try again.","Boring."],
+      warm: ["Focus.","You know this.","Sloppy."],
+      devoted: ["Don't test my patience.","Again. For me.","You can do better."]
+    }
+  }
+};
 
+/* ================= STATE ================= */
+const STORAGE_KEY = 'cain_state_v2';
+const LEGACY_CHAT_KEY = 'cain_ai_chat_history_v1';
+const RESTORE_WARNING = '⚠️ Важно: восстановление серии стоит 100 ❤️ и списывает их, поэтому после возобновления серии стадия отношений может откатиться на одну вниз, пока снова не наберёшь 100.';
+let state = null, deck = [], currentIndex = 0, isFlipped = false, currentMode = 'flash';
+const resolvedImgs = {};
+const resolvedStreak = {};
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function wordKey(w){return String(w||'').trim().toLowerCase();}
-function isHeartAwarded(w){return !!(state&&Array.isArray(state.awardedWords)&&state.awardedWords.indexOf(wordKey(w))!==-1);}
-function awardHeart(w,dict){
-  if(!state) return false;
-  if(!Array.isArray(state.awardedWords)) state.awardedWords=[];
-  const k=wordKey(w); if(!k||state.awardedWords.indexOf(k)!==-1) return false;
-  state.awardedWords.push(k);
-  if(dict){ if(!Array.isArray(dict.heartWords)) dict.heartWords=[]; if(dict.heartWords.indexOf(k)===-1) dict.heartWords.push(k); }
-  state.hearts=(state.hearts||0)+1; return true;
+function makeId(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+function currentBranch(){ return (state && BRANCHES[state.activeBranch]) || BRANCHES.cain; }
+
+function getBranchHearts(id){
+  return (state && state.branchHearts && state.branchHearts[id]) || 0;
 }
+function getHearts(){ return getBranchHearts(state.activeBranch); }
+function setHearts(v){
+  if(!state.branchHearts) state.branchHearts = {};
+  state.branchHearts[state.activeBranch] = Math.max(0, v);
+}
+
+function getChat(branchId){
+  const id = branchId || state.activeBranch;
+  if(!state.branchChats) state.branchChats = {};
+  const b = BRANCHES[id] || BRANCHES.cain;
+  if(!Array.isArray(state.branchChats[id]) || !state.branchChats[id].length){
+    state.branchChats[id] = [{ role:'assistant', content: b.greet }];
+  }
+  return state.branchChats[id];
+}
+
+/* ================= IMAGE RESOLVER ================= */
+function resolveImg(branchId, type, cb){
+  const key = branchId + '_' + type;
+  if(resolvedImgs[key]) return cb(resolvedImgs[key]);
+  if(resolvedImgs[key] === '') return cb('');
+  const b = BRANCHES[branchId] || BRANCHES.cain;
+  const files = (b.files && b.files[type]) || [];
+  let i = 0;
+  const tryNext = () => {
+    if(i >= files.length){ resolvedImgs[key] = ''; return cb(''); }
+    const img = new Image();
+    img.onload = () => { resolvedImgs[key] = files[i]; cb(files[i]); };
+    img.onerror = () => { i++; tryNext(); };
+    img.src = files[i];
+  };
+  tryNext();
+}
+
+function setBranchImage(type){
+  const b = currentBranch();
+  const t = (type === 'happy' || type === 'cold') ? type : 'idle';
+  const wrap = document.getElementById('cainAvatar');
+  const img = document.getElementById('cainImg');
+  if(!wrap || !img) return;
+  resolveImg(b.id, t, src => {
+    if(src){
+      img.src = src; img.style.display = 'block';
+      wrap.removeAttribute('data-initial');
+    } else {
+      img.style.display = 'none'; img.removeAttribute('src');
+      wrap.setAttribute('data-initial', (b.name || '?').charAt(0).toUpperCase());
+    }
+  });
+}
+
+function resolveStreakImg(branchId, type, cb){
+  const key = branchId + '_' + type;
+  if(resolvedStreak[key]) return cb(resolvedStreak[key]);
+  if(resolvedStreak[key] === '') return cb('');
+  const b = BRANCHES[branchId] || BRANCHES.cain;
+  const files = (b.streakFiles && b.streakFiles[type]) || [];
+  let i = 0;
+  const tryNext = () => {
+    if(i >= files.length){ resolvedStreak[key] = ''; return cb(''); }
+    const img = new Image();
+    img.onload = () => { resolvedStreak[key] = files[i]; cb(files[i]); };
+    img.onerror = () => { i++; tryNext(); };
+    img.src = files[i];
+  };
+  tryNext();
+}
+
+/* ================= THEME ================= */
+function applyBranch(){
+  if(!state) return;
+  const b = currentBranch();
+  const t = b.theme || BRANCHES.cain.theme;
+  const root = document.documentElement;
+  root.style.setProperty('--accent', t.accent);
+  root.style.setProperty('--accent-top', t.top);
+  root.style.setProperty('--accent-bottom', t.bottom);
+  root.style.setProperty('--accent-border', t.border);
+  root.style.setProperty('--chat-user', t.chat);
+  document.body.dataset.branch = b.id;
+
+  const nl = document.getElementById('cainNameLabel');
+  if(nl) nl.textContent = b.short + ' 💬 чат';
+
+  setBranchImage('idle');
+  updateHeaderUI();
+
+  if(document.getElementById('cainChatModal').classList.contains('open')){
+    openCainChat();
+  }
+  if(document.getElementById('branchModal').classList.contains('open')){
+    renderBranchList();
+  }
+}
+
+function switchBranch(id){
+  if(!BRANCHES[id] || !state) return;
+  if(state.activeBranch === id){ closeModal('branchModal'); return; }
+  state.activeBranch = id;
+  saveState();
+  closeModal('branchModal');
+  applyBranch();
+}
+
+/* ================= STREAK ================= */
 function getTodayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function getYesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function defaultStreak(){return {started:false,count:0,lastDate:null,broken:false,breakShown:false,savedCount:0};}
@@ -356,16 +591,18 @@ function showStreakInfo(){
 function restoreStreak(){
   if(!state||!state.streak) return; const s=state.streak;
   if(!s.broken){ closeModal('streakModal'); return; }
-  if(state.hearts<100){ alert('Не хватает сердец: нужно 100 ❤️, у тебя '+state.hearts+'.'); return; }
-  if(!confirm(RESTORE_WARNING+'\n\nВозобновить серию за 100 ❤️?\n(У тебя '+state.hearts+' ❤️)')) return;
-  state.hearts-=100; s.count=Math.max(1,s.savedCount||1); s.lastDate=getYesterdayStr(); s.broken=false; s.breakShown=false; s.started=true; s.savedCount=0;
+  if(getHearts()<100){ alert('Не хватает сердец: нужно 100 ❤️, у тебя '+getHearts()+'.'); return; }
+  if(!confirm(RESTORE_WARNING+'\n\nВозобновить серию за 100 ❤️?\n(У тебя '+getHearts()+' ❤️)')) return;
+  setHearts(getHearts()-100);
+  s.count=Math.max(1,s.savedCount||1); s.lastDate=getYesterdayStr(); s.broken=false; s.breakShown=false; s.started=true; s.savedCount=0;
   saveState(); updateStreakUI(); closeModal('streakModal'); triggerCainReaction(true,'Welcome back.');
 }
 function showStreakModal(type){
   const modal=document.getElementById('streakModal'); if(!modal) return;
   const title=document.getElementById('streakTitle'), sub=document.getElementById('streakSub'), warning=document.getElementById('streakWarning');
   const restoreBtn=document.getElementById('streakRestoreBtn'), closeBtn=document.getElementById('streakCloseBtn');
-  const candle=document.getElementById('candleStage');
+  const candle=document.getElementById('candleStage'), photo=document.getElementById('streakPhoto');
+  photo.classList.remove('loaded'); photo.removeAttribute('src');
   candle.classList.remove('lit','out'); candle.classList.add(type==='started'?'lit':'out');
   if(type==='started'){
     title.textContent='Серия началась...';
@@ -375,13 +612,21 @@ function showStreakModal(type){
     title.textContent='Кажется, серия прервалась...';
     const s=state.streak||{}, was=Math.max(0,s.savedCount||0);
     let txt=was>0?('Была серия '+was+' дн. Ты пропустил день — свеча погасла.'):'Ты пропустил день — свеча погасла.';
-    if(state.hearts>=100){ restoreBtn.style.display='block'; restoreBtn.disabled=false; restoreBtn.textContent='🔥 Возобновить серию за 100 ❤️'; if(warning) warning.style.display='block'; }
-    else { restoreBtn.style.display='block'; restoreBtn.disabled=true; restoreBtn.textContent='🔥 Возобновить за 100 ❤️'; if(warning) warning.style.display='none'; txt+=' Нужно 100 ❤️ (у тебя '+state.hearts+').'; }
+    if(getHearts()>=100){ restoreBtn.style.display='block'; restoreBtn.disabled=false; restoreBtn.textContent='🔥 Возобновить серию за 100 ❤️'; if(warning) warning.style.display='block'; }
+    else { restoreBtn.style.display='block'; restoreBtn.disabled=true; restoreBtn.textContent='🔥 Возобновить за 100 ❤️'; if(warning) warning.style.display='none'; txt+=' Нужно 100 ❤️ (у тебя '+getHearts()+').'; }
     sub.textContent=txt; closeBtn.textContent='Ладно';
   }
   modal.classList.add('open');
+  const b = currentBranch();
+  resolveStreakImg(b.id, type, src => {
+    if(!src) return;
+    photo.onload = () => photo.classList.add('loaded');
+    photo.onerror = () => photo.classList.remove('loaded');
+    photo.src = src;
+  });
 }
 
+/* ================= SPEECH ================= */
 const speech={supported:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,voice:null,initialized:false,
 init(){if(!this.supported||this.initialized)return;this.initialized=true;const load=()=>{const v=window.speechSynthesis.getVoices();if(!v.length)return;this.voice=v.find(x=>/^en[-_]US$/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;this.updateInfo();};load();window.speechSynthesis.onvoiceschanged=load;},
 updateInfo(){const el=document.getElementById('voiceInfo');if(!el)return;if(!this.supported){el.textContent='⚠️ Браузер не поддерживает озвучку.';return;}el.textContent=this.voice?('Голос: '+this.voice.name):'Голос загружается...';},
@@ -392,22 +637,21 @@ function testVoice(){speech.speak('Hello. This is your voice for English words.'
 function toggleAutoSpeak(v){if(!state.speech)state.speech={autoSpeak:false,rate:1.0};state.speech.autoSpeak=!!v;saveState();}
 function changeRate(v){const r=parseFloat(v)||1.0;const l=document.getElementById('rateLabel');if(l)l.textContent=r.toFixed(1);if(!state.speech)state.speech={autoSpeak:false,rate:1.0};state.speech.rate=r;saveState();}
 
-function resolveCain(type,cb){
-  if(resolvedCain[type]) return cb(resolvedCain[type]);
-  const files=CAIN_FILES[type]||[], idx=triedCain[type];
-  if(idx<files.length){
-    const t=new Image(); t.onload=()=>{resolvedCain[type]=files[idx];triedCain[type]=idx+1;cb(files[idx]);};
-    t.onerror=()=>{triedCain[type]=idx+1;resolveCain(type,cb);}; t.src=files[idx];
-  } else { resolvedCain[type]=''; cb(''); }
-}
-function setCainImage(type){const t=(type==='happy'||type==='cold')?type:'idle';resolveCain(t,src=>{const img=document.getElementById('cainImg');if(!img)return;if(src){img.src=src;img.style.display='block';}else{img.style.display='none';}img.dataset.type=t;});}
-
-function makeId(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+/* ================= DICTIONARIES ================= */
 function createDefaultDictionary(name,words){return {id:makeId(),name:name||'Словарь',words:words||[],known:[],heartWords:[]};}
 function getActiveDict(){if(!state||!Array.isArray(state.dictionaries)||!state.dictionaries.length)return null;return state.dictionaries.find(d=>d.id===state.activeDictId)||state.dictionaries[0];}
 function getVocab(){const d=getActiveDict();return d?d.words:[];}
 function addKnown(en){const d=getActiveDict();if(!d)return;const l=wordKey(en);if(!d.known.map(wordKey).includes(l))d.known.push(l);}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function isHeartAwarded(w){return !!(state&&Array.isArray(state.awardedWords)&&state.awardedWords.indexOf(wordKey(w))!==-1);}
+function awardHeart(w,dict){
+  if(!state) return false;
+  if(!Array.isArray(state.awardedWords)) state.awardedWords=[];
+  const k=wordKey(w); if(!k||state.awardedWords.indexOf(k)!==-1) return false;
+  state.awardedWords.push(k);
+  if(dict){ if(!Array.isArray(dict.heartWords)) dict.heartWords=[]; if(dict.heartWords.indexOf(k)===-1) dict.heartWords.push(k); }
+  setHearts(getHearts()+1);
+  return true;
+}
 
 function loadState(){
   const raw=localStorage.getItem(STORAGE_KEY);
@@ -417,51 +661,97 @@ function loadState(){
       if(!Array.isArray(state.dictionaries)) state.dictionaries=[];
       if(!Array.isArray(state.awardedWords)) state.awardedWords=[];
       state.dictionaries.forEach(d=>{
-        if(!d.id)d.id=makeId(); if(!d.name)d.name='Словарь'; if(!Array.isArray(d.words))d.words=[]; if(!Array.isArray(d.known))d.known=[]; if(!Array.isArray(d.heartWords))d.heartWords=[];
+        if(!d.id)d.id=makeId(); if(!d.name)d.name='Словарь';
+        if(!Array.isArray(d.words))d.words=[]; if(!Array.isArray(d.known))d.known=[]; if(!Array.isArray(d.heartWords))d.heartWords=[];
       });
       if(state.dictionaries.length&&(!state.activeDictId||!state.dictionaries.some(d=>d.id===state.activeDictId))) state.activeDictId=state.dictionaries[0].id;
       if(!state.dictionaries.length) state.activeDictId=null;
-      state.hearts=state.hearts||0;
+
+      if(!state.branchChats){
+        state.branchChats = {};
+        let legacy = null;
+        try{ legacy = JSON.parse(localStorage.getItem(LEGACY_CHAT_KEY)||'null'); }catch(e){}
+        state.branchChats.cain = (Array.isArray(legacy)&&legacy.length) ? legacy : [{role:'assistant', content: BRANCHES.cain.greet}];
+      }
+      Object.keys(BRANCHES).forEach(id=>{
+        if(!Array.isArray(state.branchChats[id]) || !state.branchChats[id].length){
+          state.branchChats[id]=[{role:'assistant', content: BRANCHES[id].greet}];
+        }
+      });
+
+      if(!state.branchHearts){ state.branchHearts = { cain: state.hearts || 0 }; }
+      Object.keys(BRANCHES).forEach(id=>{
+        if(typeof state.branchHearts[id] !== 'number') state.branchHearts[id]=0;
+      });
+
+      if(state.activeBranch === 'lucifer') state.activeBranch = 'kaiden';
+      if(!state.activeBranch || !BRANCHES[state.activeBranch]) state.activeBranch='cain';
+
       if(!state.speech) state.speech={autoSpeak:false,rate:1.0};
       if(!state.streak) state.streak=defaultStreak();
       return;
     }catch(e){}
   }
   const d={id:makeId(),name:'Основной',words:[],known:[],heartWords:[]};
-  state={version:3,dictionaries:[d],activeDictId:d.id,hearts:0,speech:{autoSpeak:false,rate:1.0},streak:defaultStreak(),awardedWords:[]};
+  state={
+    version:5,
+    dictionaries:[d],
+    activeDictId:d.id,
+    speech:{autoSpeak:false,rate:1.0},
+    streak:defaultStreak(),
+    awardedWords:[],
+    activeBranch:'cain',
+    branchChats:{ cain:[{role:'assistant', content:BRANCHES.cain.greet}], kaiden:[{role:'assistant', content:BRANCHES.kaiden.greet}] },
+    branchHearts:{ cain:0, kaiden:0 }
+  };
   saveState();
 }
 function saveState(){if(!state)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}updateHeaderUI();}
 
 function updateHeaderUI(){
   if(!state)return;
-  document.getElementById('heartsCount').textContent=state.hearts||0;
+  const h = getHearts();
+  document.getElementById('heartsCount').textContent = h;
   const dict=getActiveDict(), k=document.getElementById('knownCountText'), ex=document.getElementById('exportDictName'), awc=document.getElementById('activeWordsCount');
   if(dict){ k.textContent='Выучено: '+dict.known.length; ex.textContent=dict.name; if(awc) awc.textContent=dict.words.length; }
   else { k.textContent='Выучено: 0'; ex.textContent='—'; if(awc) awc.textContent='0'; }
   const label=document.getElementById('affinityLabel');
-  if(label){ if(state.hearts<25)label.textContent='Холоден'; else if(state.hearts<60)label.textContent='Сдержанный интерес'; else if(state.hearts<100)label.textContent='Доверие и тепло'; else label.textContent='Одержимость'; }
+  if(label){
+    if(h<25)label.textContent='Холоден';
+    else if(h<60)label.textContent='Сдержанный интерес';
+    else if(h<100)label.textContent='Доверие и тепло';
+    else label.textContent='Одержимость';
+  }
+  const nl=document.getElementById('cainNameLabel');
+  if(nl) nl.textContent = currentBranch().short + ' 💬 чат';
   updateStreakUI();
 }
 
+/* ================= REACTIONS ================= */
+function tier(){
+  const h=getHearts();
+  return h<25?'cold':h<60?'warm':'devoted';
+}
 function triggerCainReaction(isHappy,customText){
-  const avatar=document.getElementById('cainAvatar'), bubble=document.getElementById('cainBubble'); if(!avatar||!bubble)return;
+  const avatar=document.getElementById('cainAvatar'), bubble=document.getElementById('cainBubble');
+  if(!avatar||!bubble)return;
   avatar.classList.remove('happy','angry'); void avatar.offsetWidth;
+  const b=currentBranch();
   if(isHappy){
-    setCainImage('happy'); avatar.classList.add('happy');
-    const lines=state.hearts>=100?["Perfect. Just as I knew you would.","My clever thing.","You're mine, and you know it.","That's my girl."]:state.hearts>=60?["Impressive, as always.","Good job.","You never disappoint."]:["Not bad.","Acceptable.","Keep going."];
+    setBranchImage('happy'); avatar.classList.add('happy');
+    const lines=b.bubbleGood[tier()]||b.bubbleGood.warm;
     bubble.textContent=customText||lines[Math.floor(Math.random()*lines.length)];
   } else {
-    setCainImage('cold'); avatar.classList.add('angry');
-    const lines=state.hearts>=100?["No, no... focus on me.","You're slipping. I won't let you.","Try again. For me.","Don't make me repeat myself."]:state.hearts>=60?["Focus. Try again.","You know this one."]:["Pathetic.","Focus!","Wrong again."];
+    setBranchImage('cold'); avatar.classList.add('angry');
+    const lines=b.bubbleBad[tier()]||b.bubbleBad.cold;
     bubble.textContent=customText||lines[Math.floor(Math.random()*lines.length)];
   }
   bubble.classList.add('show'); clearTimeout(window.cainTimer);
-  window.cainTimer=setTimeout(()=>{avatar.classList.remove('happy','angry');setCainImage('idle');bubble.classList.remove('show');},1100);
+  window.cainTimer=setTimeout(()=>{avatar.classList.remove('happy','angry');setBranchImage('idle');bubble.classList.remove('show');},1100);
 }
 function triggerCainNeutral(text){
   const avatar=document.getElementById('cainAvatar'), bubble=document.getElementById('cainBubble'); if(!avatar||!bubble)return;
-  avatar.classList.remove('happy','angry'); setCainImage('idle'); bubble.textContent=text||'Already counted.'; bubble.classList.add('show');
+  avatar.classList.remove('happy','angry'); setBranchImage('idle'); bubble.textContent=text||'Already counted.'; bubble.classList.add('show');
   clearTimeout(window.cainTimer); window.cainTimer=setTimeout(()=>bubble.classList.remove('show'),1100);
 }
 function spawnFloatingHeart(e){
@@ -470,6 +760,7 @@ function spawnFloatingHeart(e){
   h.style.left=(x-12)+'px'; h.style.top=(y-20)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(),850);
 }
 
+/* ================= CARDS / QUIZ ================= */
 function changeBlock(){
   deck = getVocab().slice();
   currentIndex = 0; isFlipped = false;
@@ -559,31 +850,32 @@ function renderQuiz(correctItem){
   });
 }
 
-/* --- AI CHAT LOGIC --- */
-const CAIN_CHAT_KEY='cain_ai_chat_history_v1';
-let cainMessages=JSON.parse(localStorage.getItem(CAIN_CHAT_KEY)||'null')||[
-  { role:'assistant', content:"*He folds his white wings behind his back, his cool gaze locking onto yours.* You finally decided to speak to me. Go on—show me how well you handle English." }
-];
-
-function getCurrentHearts(){ return state && typeof state.hearts==='number' ? state.hearts : 0; }
+/* ================= CHAT ================= */
+function getChatStatusText(){
+  const h=getHearts();
+  if(h<25) return 'Cold & Sarcastic ('+h+' ❤️)';
+  if(h<60) return 'Intrigued & Warmer ('+h+' ❤️)';
+  return 'Soft & Devoted ('+h+' ❤️)';
+}
 
 function openCainChat(){
-  const h=getCurrentHearts();
-  const statusEl=document.getElementById('cainChatBond');
-  if(h<25) statusEl.textContent=`Cold & Sarcastic (${h} ❤️)`;
-  else if(h<60) statusEl.textContent=`Intrigued & Warmer (${h} ❤️)`;
-  else statusEl.textContent=`Soft & Devoted (${h} ❤️)`;
+  if(!state) return;
+  const b=currentBranch();
+  document.getElementById('cainChatTitle').textContent = b.title;
+  document.getElementById('cainChatBond').textContent = getChatStatusText();
+  setBranchImage('idle');
   document.getElementById('cainChatModal').classList.add('open');
   renderCainChat();
 }
 function closeCainChat(){
   document.getElementById('cainChatModal').classList.remove('open');
 }
-function saveCainChat(){ localStorage.setItem(CAIN_CHAT_KEY, JSON.stringify(cainMessages.slice(-30))); }
+function saveCainChat(){ saveState(); }
 
 function renderCainChat(){
   const box=document.getElementById('cainChatMessages'); box.innerHTML='';
-  cainMessages.forEach(msg=>{
+  const msgs=getChat();
+  msgs.forEach(msg=>{
     const div=document.createElement('div');
     div.className='cain-msg '+(msg.role==='user'?'user':'cain');
     if(msg.role==='assistant'){
@@ -601,7 +893,8 @@ function renderCainChat(){
 }
 
 function getCainSystemPrompt(){
-  const h=getCurrentHearts();
+  const b=currentBranch();
+  const h=getHearts();
   let mood='';
   if(h<25) mood=`Affection level: ${h} hearts (COLD). Be aloof, prideful, sarcastic, and slightly intimidating. Rarely show warmth.`;
   else if(h<60) mood=`Affection level: ${h} hearts (WARMING). Be teasing, intrigued by the user, subtly protective beneath a cool exterior.`;
@@ -612,40 +905,31 @@ function getCainSystemPrompt(){
     const sample=vocab.slice(0,40).sort(()=>0.5-Math.random()).slice(0,3).map(w=>w.en).join(', ');
     vocabHint=`Naturally weave 1 of these English words into your reply if it fits: [${sample}].`;
   }
-  return `You are Cain from the visual novel "Heaven's Secret: Requiem" (an immortal with short layered white hair, white wings, a dark high-collared outfit, and eyes that flash crimson when pleased or dark purple when irritated).
+  return b.persona + `
+
 Roleplay like Character.AI:
 1. Reply ONLY in natural, expressive English (even if the user writes in Russian, answer in English and tease them to practice).
-2. Always include brief, vivid actions and emotions in *asterisks* (e.g., *tilts his head, white feathers shifting slightly*) mixed with spoken lines (2 to 4 sentences).
+2. Always include brief, vivid actions and emotions in *asterisks* mixed with spoken lines (2 to 4 sentences).
 3. ${mood}
 4. ${vocabHint}
 Never break character or mention being an AI.`;
 }
 
-function localCainReply(userText){
-  const h=getCurrentHearts();
-  const arr=h<25?[
-    "*He narrows his eyes, white wings shifting.* Pathetic. Try again.",
-    "*He crosses his arms, unimpressed.* Is that all you've got?",
-    "*A cold smirk crosses his lips.* Don't waste my time."
-  ]:h<60?[
-    "*He tilts his head, intrigued.* Not bad. Keep going.",
-    "*His crimson gaze softens slightly.* Better. Still not perfect.",
-    "*He brushes a strand of white hair aside.* Acceptable."
-  ]:[
-    "*He steps closer, his wings folding gently around you.* Good. I'm watching you.",
-    "*A rare, warm smile appears.* That's my girl.",
-    "*He leans down, voice low.* You're getting sharper. I like that."
-  ];
+function localCainReply(){
+  const b=currentBranch();
+  const r=b.replies;
+  const arr = tier()==='cold' ? r.cold : tier()==='warm' ? r.warm : r.devoted;
   return arr[Math.floor(Math.random()*arr.length)];
 }
 
 async function sendCainMessage(){
   const input=document.getElementById('cainChatInput'), btn=document.getElementById('cainSendBtn'), typing=document.getElementById('cainTyping');
   const text=input.value.trim(); if(!text) return;
-  cainMessages.push({ role:'user', content:text });
+  const msgs=getChat();
+  msgs.push({ role:'user', content:text });
   input.value=''; saveCainChat(); renderCainChat();
   btn.disabled=true; typing.style.display='block';
-  const payload=[{ role:'system', content:getCainSystemPrompt() }, ...cainMessages.slice(-12)];
+  const payload=[{ role:'system', content:getCainSystemPrompt() }, ...msgs.slice(-12)];
   let reply='';
   try{
     const res=await fetch('https://text.pollinations.ai/openai',{
@@ -658,25 +942,56 @@ async function sendCainMessage(){
     if(!reply) throw new Error('empty');
   }catch(e){
     console.warn('AI error:', e);
-    reply=localCainReply(text);
+    reply=localCainReply();
   }finally{
     typing.style.display='none'; btn.disabled=false;
   }
-  cainMessages.push({ role:'assistant', content:reply });
+  msgs.push({ role:'assistant', content:reply });
   saveCainChat(); renderCainChat();
 }
 
 function resetCainChat(){
-  if(confirm('Начать диалог с Каином заново?')){
-    localStorage.removeItem(CAIN_CHAT_KEY);
-    cainMessages=[{
-      role:'assistant',
-      content:"*He crosses his arms, watching you with an unreadable, half-lidded gaze.* Starting over? Very well. Speak—and try to keep my attention."
-    }];
+  if(!state) return;
+  const b=currentBranch();
+  if(confirm('Начать диалог с '+b.name+' заново?')){
+    state.branchChats[b.id]=[{ role:'assistant', content: b.resetGreet }];
     saveCainChat(); renderCainChat();
   }
 }
 
+/* ================= BRANCH PICKER ================= */
+function openBranchPicker(){
+  if(!state) return;
+  renderBranchList();
+  document.getElementById('branchModal').classList.add('open');
+}
+function renderBranchList(){
+  const box=document.getElementById('branchList');
+  if(!box) return;
+  box.innerHTML='';
+  Object.values(BRANCHES).forEach(b=>{
+    const h=getBranchHearts(b.id);
+    const item=document.createElement('div');
+    item.className='branch-item'+(b.id===state.activeBranch?' active':'');
+    const first=((b.files&&b.files.idle)||[])[0]||'';
+    const av=document.createElement('div');
+    av.className='branch-avatar'+(first?'':' noimg');
+    av.setAttribute('data-letter',(b.name||'?').charAt(0).toUpperCase());
+    if(first){
+      const im=document.createElement('img');
+      im.src=first;
+      im.onerror=()=>{ im.remove(); av.classList.add('noimg'); };
+      av.appendChild(im);
+    }
+    const info=document.createElement('div'); info.className='branch-info';
+    info.innerHTML='<div class="branch-name">'+escapeHtml(b.name)+(b.id===state.activeBranch?' <span class="dict-item-badge">активная</span>':'')+'</div><div class="branch-desc">'+escapeHtml(b.desc||'')+'</div><div class="branch-hearts">❤️ '+h+'</div>';
+    item.appendChild(av); item.appendChild(info);
+    item.onclick=()=>switchBranch(b.id);
+    box.appendChild(item);
+  });
+}
+
+/* ================= DICTIONARY UI ================= */
 function openDataModal(){ document.getElementById('dataModal').classList.add('open'); renderDictList(); const t=document.getElementById('autoSpeakToggle'), s=document.getElementById('rateSlider'), l=document.getElementById('rateLabel'); if(t)t.checked=!!(state.speech&&state.speech.autoSpeak); if(s)s.value=(state.speech&&state.speech.rate)||1.0; if(l)l.textContent=((state.speech&&state.speech.rate)||1.0).toFixed(1); speech.updateInfo(); }
 function closeModal(id){ const m=document.getElementById(id); if(m)m.classList.remove('open'); }
 
@@ -802,11 +1117,21 @@ function exportCurrentCSV(){
 }
 function resetProgress(){
   const dict=getActiveDict(); if(!dict)return;
-  if(confirm('Сбросить прогресс и сердца?')){ if(Array.isArray(state.awardedWords)){ const keys=dict.words.map(w=>wordKey(w.en)); state.awardedWords=state.awardedWords.filter(k=>keys.indexOf(k)===-1); } dict.known=[]; dict.heartWords=[]; state.hearts=0; saveState(); renderCurrent(); renderDictList(); }
+  if(confirm('Сбросить прогресс и сердца текущей ветки?')){
+    if(Array.isArray(state.awardedWords)){ const keys=dict.words.map(w=>wordKey(w.en)); state.awardedWords=state.awardedWords.filter(k=>keys.indexOf(k)===-1); }
+    dict.known=[]; dict.heartWords=[]; setHearts(0);
+    saveState(); renderCurrent(); renderDictList();
+  }
 }
 
+/* ================= INIT ================= */
 try{ speech.init(); }catch(e){}
-loadState(); evaluateStreak(); changeBlock(); updateHeaderUI(); setCainImage('idle');
+loadState();
+evaluateStreak();
+applyBranch();
+changeBlock();
+setBranchImage('idle');
+updateHeaderUI();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) evaluateStreak(); });
 </script>
 </body>
