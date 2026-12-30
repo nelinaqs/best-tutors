@@ -611,25 +611,18 @@ function renderCainChat(){
   box.scrollTop=box.scrollHeight;
 }
 
-const PHRASAL_PARTICLES = ['up','down','out','in','on','off','away','back','over','through','around','about','after','for','with','to','at','by'];
 let currentCainWord = null;
 
 function appendCainWords(container, text) {
   const parts = text.split(/(\s+)/);
   for (let i = 0; i < parts.length; i++) {
     const tok = parts[i];
-    const clean = tok.replace(/[^a-zA-Z'-]/g, '');
+    const clean = tok.replace(/^[^a-zA-Z'-]+|[^a-zA-Z'-]+$/g, '');
     if (clean.length > 1) {
-      let phrase = clean;
-      const nextRaw = parts[i + 2] || '';
-      const nextClean = nextRaw.replace(/[^a-zA-Z'-]/g, '').toLowerCase();
-      if (PHRASAL_PARTICLES.includes(nextClean)) {
-        phrase = clean + ' ' + nextRaw.replace(/[^a-zA-Z'-]/g, '');
-      }
       const w = document.createElement('span');
       w.className = 'cain-word-tap';
       w.textContent = tok;
-      w.onclick = () => translateCainWord(phrase.toLowerCase());
+      w.onclick = () => translateCainWord(clean.toLowerCase());
       container.appendChild(w);
     } else {
       container.appendChild(document.createTextNode(tok));
@@ -637,56 +630,85 @@ function appendCainWords(container, text) {
   }
 }
 
-async function translateCainWord(word){
-  const bar = document.getElementById('cainTranslateBar');
-  const txt = document.getElementById('cainTranslateText');
-  bar.style.display = 'flex';
-  currentCainWord = { en: word.toLowerCase(), ru: '' };
-  txt.innerHTML = `<b>${word}</b> — ищу перевод...`;
+async function fetchGoogleTranslations(word) {
+  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=' + encodeURIComponent(word);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Google HTTP ' + res.status);
+  const data = await res.json();
+  const out = [];
 
-  let ruVariants = [];
+  if (Array.isArray(data?.[0])) {
+    data[0].forEach(part => {
+      if (Array.isArray(part) && part[0]) {
+        const t = String(part[0]).toLowerCase().trim();
+        if (t && /[а-яё]/i.test(t) && !/[a-z]/i.test(t)) out.push(t);
+      }
+    });
+  }
 
+  if (Array.isArray(data?.[1])) {
+    data[1].forEach(entry => {
+      if (Array.isArray(entry?.[1])) {
+        entry[1].forEach(tr => {
+          const t = String(tr).toLowerCase().trim();
+          if (t && /[а-яё]/i.test(t) && !/[a-z]/i.test(t)) out.push(t);
+        });
+      }
+    });
+  }
+
+  return out;
+}
+
+async function fetchMyMemoryTranslations(word) {
+  const out = [];
   try {
-    const res = await fetch(
-      'https://api.mymemory.translated.net/get?q=' +
-      encodeURIComponent(word) + '&langpair=en|ru'
-    );
+    const res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en|ru');
     const data = await res.json();
 
     if (data?.responseData?.translatedText) {
       const main = data.responseData.translatedText.toLowerCase().trim();
-      if (
-        main &&
-        !/NO QUERY|INVALID|MYMEMORY WARNING/i.test(main) &&
-        /[а-яё]/i.test(main) &&
-        !/[a-z]/i.test(main)
-      ) {
-        ruVariants.push(main);
+      if (main && !/NO QUERY|INVALID|MYMEMORY WARNING/i.test(main) && /[а-яё]/i.test(main) && !/[a-z]/i.test(main)) {
+        out.push(main);
       }
     }
 
     if (Array.isArray(data?.matches)) {
       data.matches.forEach(m => {
         const tr = (m.translation || '').toLowerCase().trim();
-        if (
-          tr &&
-          /[а-яё]/i.test(tr) &&
-          !/[a-z]/i.test(tr) &&
-          !ruVariants.includes(tr)
-        ) {
-          ruVariants.push(tr);
-        }
+        if (tr && /[а-яё]/i.test(tr) && !/[a-z]/i.test(tr)) out.push(tr);
       });
     }
   } catch {}
+  return out;
+}
 
-  ruVariants = [...new Set(ruVariants)].slice(0, 5);
+async function translateCainWord(word){
+  const bar = document.getElementById('cainTranslateBar');
+  const txt = document.getElementById('cainTranslateText');
+  bar.style.display = 'flex';
+  currentCainWord = { en: word.toLowerCase(), ru: '' };
+  txt.innerHTML = `<b>${word}</b> — ищу точный перевод...`;
 
-  if (ruVariants.length) {
-    currentCainWord.ru = ruVariants[0];
+  let variants = [];
+
+  try {
+    variants = await fetchGoogleTranslations(word);
+  } catch {}
+
+  if (!variants.length) {
+    try {
+      variants = await fetchMyMemoryTranslations(word);
+    } catch {}
+  }
+
+  variants = [...new Set(variants.filter(Boolean))].slice(0, 5);
+
+  if (variants.length) {
+    currentCainWord.ru = variants[0];
     txt.innerHTML =
       `<b>${word}</b> — ` +
-      ruVariants.map(v => `<span style="color:#ffccd5">${v}</span>`).join(' · ');
+      variants.map(v => `<span style="color:#ffccd5">${v}</span>`).join(' · ');
   } else {
     txt.innerHTML = `<b>${word}</b> — перевод не найден`;
   }
@@ -739,7 +761,6 @@ Roleplay like Character.AI:
 2. Always include brief, vivid actions and emotions in *asterisks* (e.g., *tilts his head, white feathers shifting slightly*) mixed with spoken lines (2 to 4 sentences).
 3. ${mood}
 4. ${vocabHint}
-5. Use natural English phrasal verbs in your replies (e.g. give up, look after, run out of, come across, put up with, figure out). Do not explain them — just use them naturally.
 Never break character or mention being an AI.`;
 }
 
