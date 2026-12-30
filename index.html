@@ -47,10 +47,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .streak-badge.extinguished .candle-body{filter:grayscale(.75) brightness(.75)}
 .streak-badge.broken .candle-smoke{opacity:.8;animation:smokeUp 2.5s ease-out infinite}
 @keyframes smokeUp{0%{opacity:.8;transform:translateY(0) scaleX(1)}50%{opacity:.5;transform:translateY(-5px) scaleX(1.4)}100%{opacity:0;transform:translateY(-10px) scaleX(.8)}}
-.dict-bar{padding:8px 16px 2px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:6px;flex-wrap:wrap}
-.dict-bar strong{color:var(--text)}
 .controls{padding:8px 16px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-select,.mode-btn{background:linear-gradient(180deg,#3b111c,#2e0f18);border:1px solid #6e1d30;color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer}
+.mode-btn{background:linear-gradient(180deg,#3b111c,#2e0f18);border:1px solid #6e1d30;color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer}
 .mode-tabs{display:flex;gap:6px}
 .mode-btn.active{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));border-color:var(--accent-border);color:#fff;font-weight:600;box-shadow:0 2px 12px rgba(122,16,36,.5)}
 main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:520px;width:100%;margin:0 auto}
@@ -78,6 +76,7 @@ main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-item
 .modal{display:none;position:fixed;inset:0;background:rgba(8,9,13,.95);z-index:50;flex-direction:column}
 .modal.open{display:flex}
 .modal-header{padding:12px 16px;background:#13151e;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-body{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .data-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px}
 .data-card h4{margin-bottom:8px;font-size:15px}
 .data-card p{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.4}
@@ -134,7 +133,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 .cain-word-tap{cursor:pointer;border-bottom:1px dotted rgba(255,255,255,.3)}
 .cain-word-tap:hover{color:#ff7b88}
 .cain-typing{align-self:flex-start;font-size:12.5px;color:#8b92a8;font-style:italic;padding:4px 16px;display:none}
-.cain-translate-bar{background:#1d2130;border-top:1px solid #383f57;padding:8px 16px;font-size:13px;color:#eceef4;display:none;justify-content:space-between;align-items:center}
+.cain-translate-bar{background:#1d2130;border-bottom:1px solid #383f57;padding:8px 16px;font-size:13px;color:#eceef4;display:none;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .cain-chat-input-box{padding:10px 14px;background:#13151d;border-top:1px solid #262a38;display:flex;gap:8px}
 .cain-chat-input-box input{flex:1;background:#1a1d29;border:1px solid #30364a;color:#fff;padding:11px 14px;border-radius:14px;font-size:14.5px;outline:none}
 .cain-chat-send{background:#d92638;color:#fff;border:none;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer}
@@ -157,15 +156,15 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
     <button class="icon-btn" type="button" onclick="openDataModal()">📚 Словари</button>
   </div>
 </header>
-<div class="dict-bar"><span>📖 <strong id="activeDictName">—</strong></span><span id="activeDictStats"></span></div>
+
 <div class="controls">
-  <select id="blockSelect" onchange="changeBlock()"></select>
   <div class="mode-tabs">
     <button class="mode-btn active" type="button" id="tabFlash" onclick="setMode('flash')">Карточки</button>
     <button class="mode-btn" type="button" id="tabQuiz" onclick="setMode('quiz')">Тест</button>
   </div>
-  <button class="icon-btn" type="button" onclick="shuffleDeck()" title="Перемешать и начать модуль сначала">🔀</button>
+  <button class="icon-btn" type="button" onclick="shuffleDeck()" title="Перемешать">🔀</button>
 </div>
+
 <main>
   <div class="progress-bar-wrap">
     <span id="progressText">0 / 0</span>
@@ -202,7 +201,6 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
   </div>
 </main>
 
-<!-- AI CHAT MODAL -->
 <div class="cain-chat-modal" id="cainChatModal">
   <div class="cain-chat-header">
     <div>
@@ -214,12 +212,12 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
       <button class="cain-chat-btn-icon" onclick="closeCainChat()">✕</button>
     </div>
   </div>
-  <div class="cain-chat-messages" id="cainChatMessages"></div>
-  <div class="cain-typing" id="cainTyping">Cain is typing...</div>
   <div class="cain-translate-bar" id="cainTranslateBar">
     <span id="cainTranslateText"></span>
     <button style="background:none;border:none;color:#8b92a8;cursor:pointer;" onclick="document.getElementById('cainTranslateBar').style.display='none'">✕</button>
   </div>
+  <div class="cain-chat-messages" id="cainChatMessages"></div>
+  <div class="cain-typing" id="cainTyping">Cain is typing...</div>
   <div class="cain-chat-input-box">
     <input type="text" id="cainChatInput" placeholder="Write to Cain in English..." onkeydown="if(event.key==='Enter') sendCainMessage()">
     <button class="cain-chat-send" id="cainSendBtn" onclick="sendCainMessage()">Send</button>
@@ -286,7 +284,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 
 <script>
 const CAIN_FILES={idle:['./cain_idle.jpg.jpg','./cain_idle.jpg','./cain_idle.png','./cain_idle.jpeg','./cain_idle.webp'],happy:['./cain_happy.jpg.jpg','./cain_happy.jpg','./cain_happy.png','./cain_happy.jpeg','./cain_happy.webp'],cold:['./cain_cold.jpg.jpg','./cain_cold.jpg','./cain_cold.png','./cain_cold.jpeg','./cain_cold.webp']};
-const BLOCK_SIZE=24, STORAGE_KEY='cain_state_v2';
+const STORAGE_KEY='cain_state_v2';
 const RESTORE_WARNING='⚠️ Важно: восстановление серии стоит 100 ❤️ и списывает их, поэтому после возобновления серии стадия отношений может откатиться на одну вниз, пока снова не наберёшь 100.';
 let state=null, deck=[], currentIndex=0, isFlipped=false, currentMode='flash', selectedPopupWord=null;
 const resolvedCain={idle:null,happy:null,cold:null}, triedCain={idle:0,happy:0,cold:0};
@@ -304,12 +302,6 @@ function awardHeart(w,dict){
 function getTodayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function getYesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function defaultStreak(){return {started:false,count:0,lastDate:null,broken:false,breakShown:false,savedCount:0};}
-function isFirstBlockComplete(dict){
-  if(!dict||!Array.isArray(dict.words)||!dict.words.length) return false;
-  const block=dict.words.slice(0,Math.min(BLOCK_SIZE,dict.words.length));
-  const known=new Set((dict.known||[]).map(wordKey));
-  return block.every(w=>known.has(wordKey(w.en)));
-}
 function evaluateStreak(){
   if(!state) return; if(!state.streak) state.streak=defaultStreak();
   const s=state.streak; if(!s.started){updateStreakUI();return;}
@@ -322,11 +314,7 @@ function evaluateStreak(){
 function recordStudyDay(){
   if(!state) return; if(!state.streak) state.streak=defaultStreak();
   const s=state.streak;
-  if(!s.started){
-    const dict=getActiveDict();
-    if(isFirstBlockComplete(dict)){ s.started=true; s.count=1; s.lastDate=getTodayStr(); s.broken=false; s.breakShown=false; s.savedCount=0; saveState(); updateStreakUI(); showStreakModal('started'); }
-    return;
-  }
+  if(!s.started) return;
   const today=getTodayStr(), yest=getYesterdayStr();
   if(s.lastDate===today) return;
   if(s.broken){ s.count=1; s.lastDate=today; s.broken=false; s.breakShown=false; s.savedCount=0; }
@@ -346,20 +334,15 @@ function updateStreakUI(){
 function showStreakInfo(){
   if(!state||!state.streak) return; const s=state.streak;
   if(!s.started){ alert('🕯️ Серия ещё не начата.\nПройди первый блок слов — и свеча зажжётся!'); return; }
-  if(s.broken){
-    const was=s.savedCount||0;
-    if(state.hearts>=100){ if(confirm('🕯️ Серия прервалась.\nБыла серия: '+was+' дн.\n\n'+RESTORE_WARNING+'\n\nВозобновить серию за 100 ❤️?\n(У тебя '+state.hearts+' ❤️)')) restoreStreak(true); }
-    else alert('🕯️ Серия прервалась. Была серия: '+was+' дн.\nНужно 100 ❤️ (у тебя '+state.hearts+').');
-    return;
-  }
+  if(s.broken){ const was=s.savedCount||0; alert('🕯️ Серия прервалась. Была серия: '+was+' дн.'); return; }
   if(s.lastDate===getTodayStr()) alert('🔥 Серия: '+s.count+' дн. подряд!\nСегодня уже засчитано.');
   else alert('🕯️ Серия: '+s.count+' дн. подряд!\nПозанимайся сегодня, чтобы продлить.');
 }
-function restoreStreak(skip){
+function restoreStreak(){
   if(!state||!state.streak) return; const s=state.streak;
   if(!s.broken){ closeModal('streakModal'); return; }
   if(state.hearts<100){ alert('Не хватает сердец: нужно 100 ❤️, у тебя '+state.hearts+'.'); return; }
-  if(!skip && !confirm(RESTORE_WARNING+'\n\nВозобновить серию за 100 ❤️?\n(У тебя '+state.hearts+' ❤️)')) return;
+  if(!confirm(RESTORE_WARNING+'\n\nВозобновить серию за 100 ❤️?\n(У тебя '+state.hearts+' ❤️)')) return;
   state.hearts-=100; s.count=Math.max(1,s.savedCount||1); s.lastDate=getYesterdayStr(); s.broken=false; s.breakShown=false; s.started=true; s.savedCount=0;
   saveState(); updateStreakUI(); closeModal('streakModal'); triggerCainReaction(true,'Welcome back.');
 }
@@ -438,14 +421,9 @@ function saveState(){if(!state)return;try{localStorage.setItem(STORAGE_KEY,JSON.
 function updateHeaderUI(){
   if(!state)return;
   document.getElementById('heartsCount').textContent=state.hearts||0;
-  const dict=getActiveDict(), n=document.getElementById('activeDictName'), s=document.getElementById('activeDictStats'), k=document.getElementById('knownCountText'), ex=document.getElementById('exportDictName');
-  if(dict){
-    n.textContent=dict.name;
-    const hc=dict.words.filter(w=>isHeartAwarded(w.en)).length;
-    s.textContent=dict.words.length+' слов · '+dict.known.length+' выучено · ❤️ '+hc+'/'+dict.words.length;
-    k.textContent='Выучено: '+dict.known.length;
-    ex.textContent=dict.name;
-  } else { n.textContent='Словарей нет'; s.textContent='Добавь первый словарь'; k.textContent='Выучено: 0'; ex.textContent='—'; }
+  const dict=getActiveDict(), k=document.getElementById('knownCountText'), ex=document.getElementById('exportDictName');
+  if(dict){ k.textContent='Выучено: '+dict.known.length; ex.textContent=dict.name; }
+  else { k.textContent='Выучено: 0'; ex.textContent='—'; }
   const label=document.getElementById('affinityLabel');
   if(label){ if(state.hearts<25)label.textContent='Холоден'; else if(state.hearts<60)label.textContent='Сдержанный интерес'; else if(state.hearts<100)label.textContent='Доверие и тепло'; else label.textContent='Одержимость'; }
   updateStreakUI();
@@ -477,18 +455,10 @@ function spawnFloatingHeart(e){
   h.style.left=(x-12)+'px'; h.style.top=(y-20)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(),850);
 }
 
-function buildBlockSelector(){
-  const sel=document.getElementById('blockSelect'); if(!sel)return; const vocab=getVocab(); sel.innerHTML='';
-  if(!vocab.length){ const o=document.createElement('option'); o.value='-1'; o.textContent='Нет слов'; sel.appendChild(o); sel.disabled=true; return; }
-  sel.disabled=false;
-  const tb=Math.ceil(vocab.length/BLOCK_SIZE);
-  for(let i=0;i<tb;i++){ const st=i*BLOCK_SIZE+1, en=Math.min((i+1)*BLOCK_SIZE,vocab.length); const o=document.createElement('option'); o.value=i; o.textContent='Блок '+(i+1)+' ('+st+'–'+en+')'; sel.appendChild(o); }
-  const all=document.createElement('option'); all.value=-1; all.textContent='Все слова ('+vocab.length+')'; sel.appendChild(all);
-}
 function changeBlock(){
-  const vocab=getVocab(), sel=document.getElementById('blockSelect'), val=sel?sel.value:'-1', b=val===''?-1:parseInt(val,10);
-  deck=!vocab.length?[]:(b===-1||isNaN(b))?vocab.slice():vocab.slice(b*BLOCK_SIZE,b*BLOCK_SIZE+BLOCK_SIZE);
-  currentIndex=0; isFlipped=false; renderCurrent();
+  deck = getVocab().slice();
+  currentIndex = 0; isFlipped = false;
+  renderCurrent();
 }
 function shuffleDeck(){
   if(!deck.length)return;
@@ -533,7 +503,10 @@ function renderCurrent(){
   } else { fv.style.display='none'; qv.style.display='block'; renderQuiz(item); }
   if(state.speech&&state.speech.autoSpeak) speech.speak(item.en);
 }
-function handleEmptyStateAction(){ if(!getActiveDict()) createNewDict(); else openDataModal(); }
+function handleEmptyStateAction(){
+  if(!getActiveDict()) createNewDict();
+  else openDataModal();
+}
 function flipCard(){
   if(currentMode!=='flash'||!deck.length)return; isFlipped=!isFlipped;
   document.getElementById('cardSideTag').textContent=isFlipped?'ПЕРЕВОД':'ENGLISH';
@@ -621,15 +594,29 @@ function appendCainWords(container,text){
     } else container.appendChild(document.createTextNode(tok));
   });
 }
+
 async function translateCainWord(word){
   const bar=document.getElementById('cainTranslateBar'), txt=document.getElementById('cainTranslateText');
-  bar.style.display='flex'; txt.innerHTML=`<b>${word}</b> — перевожу...`;
+  bar.style.display='flex'; txt.innerHTML=`<b>${word}</b> — ищу переводы...`;
+  let variants=[];
   try{
     const res=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(word)+'&langpair=en|ru');
-    const data=await res.json(); const tr=data?.responseData?.translatedText||'не найдено';
-    txt.innerHTML=`<b>${word}</b> — ${tr.toLowerCase()}`;
-  }catch{ txt.innerHTML=`<b>${word}</b> — нет сети`; }
+    const data=await res.json(); const main=data?.responseData?.translatedText;
+    if(main && !/NO QUERY|INVALID/i.test(main)) variants.push(main.toLowerCase());
+  }catch{}
+  try{
+    const res=await fetch('https://api.datamuse.com/words?ml='+encodeURIComponent(word)+'&max=5');
+    const data=await res.json();
+    data.forEach(item=>{ if(item.word && item.word.toLowerCase()!==word.toLowerCase()) variants.push(item.word.toLowerCase()); });
+  }catch{}
+  variants=[...new Set(variants.filter(Boolean))];
+  if(variants.length){
+    txt.innerHTML=`<b>${word}</b> — `+variants.slice(0,5).map(v=>`<span style="color:#ffccd5">${v}</span>`).join(' · ');
+  } else {
+    txt.innerHTML=`<b>${word}</b> — перевод не найден`;
+  }
 }
+
 function getCainSystemPrompt(){
   const h=getCurrentHearts();
   let mood='';
@@ -725,10 +712,37 @@ function renderDictList(){
     item.appendChild(actions); box.appendChild(item);
   });
 }
-function switchDict(id){ state.activeDictId=id; saveState(); renderDictList(); buildBlockSelector(); changeBlock(); }
-function createNewDict(){ const name=prompt('Название нового словаря:','Мой словарь'); if(!name||!name.trim())return; const nd=createDefaultDictionary(name.trim(),[]); state.dictionaries.push(nd); state.activeDictId=nd.id; saveState(); renderDictList(); buildBlockSelector(); changeBlock(); closeModal('dataModal'); }
+function switchDict(id){ state.activeDictId=id; saveState(); renderDictList(); changeBlock(); }
+function createNewDict(){
+  const name = prompt('Название нового словаря:', 'Мой словарь');
+  if (!name || !name.trim()) return;
+  const choice = prompt(
+    'Как заполнить словарь «' + name.trim() + '»?\n\n' +
+    '1 — Импорт файла (CSV/TXT)\n' +
+    '2 — Ввести слова вручную\n' +
+    '3 — Создать пустой и добавить позже',
+    '2'
+  );
+  if (!choice) return;
+  const nd = createDefaultDictionary(name.trim(), []);
+  state.dictionaries.push(nd);
+  state.activeDictId = nd.id;
+  saveState();
+  renderDictList();
+  changeBlock();
+  closeModal('dataModal');
+  if (choice.trim() === '1') {
+    importFileToCurrent();
+  } else if (choice.trim() === '2') {
+    openDataModal();
+    setTimeout(() => {
+      const ta = document.getElementById('pasteArea');
+      if (ta) { ta.focus(); ta.scrollIntoView({behavior:'smooth', block:'center'}); }
+    }, 300);
+  }
+}
 function renameDict(id){ const d=state.dictionaries.find(x=>x.id===id); if(!d)return; const nn=prompt('Новое имя:',d.name); if(nn&&nn.trim()){ d.name=nn.trim(); saveState(); renderDictList(); } }
-function deleteDict(id){ const d=state.dictionaries.find(x=>x.id===id); if(!d)return; if(!confirm('Удалить словарь «'+d.name+'»?'))return; state.dictionaries=state.dictionaries.filter(x=>x.id!==id); if(state.activeDictId===id) state.activeDictId=state.dictionaries.length?state.dictionaries[0].id:null; saveState(); renderDictList(); buildBlockSelector(); changeBlock(); }
+function deleteDict(id){ const d=state.dictionaries.find(x=>x.id===id); if(!d)return; if(!confirm('Удалить словарь «'+d.name+'»?'))return; state.dictionaries=state.dictionaries.filter(x=>x.id!==id); if(state.activeDictId===id) state.activeDictId=state.dictionaries.length?state.dictionaries[0].id:null; saveState(); renderDictList(); changeBlock(); }
 
 function parseLines(raw){
   const added=[];
@@ -741,14 +755,14 @@ function parseLines(raw){
 function importFileToCurrent(){ document.getElementById('fileInput').click(); }
 function handleFileImport(event){
   const file=event.target.files[0]; if(!file)return; const reader=new FileReader();
-  reader.onload=e=>{ const parsed=parseLines(e.target.result); if(parsed.length){ let dict=getActiveDict(); if(!dict){ dict=createDefaultDictionary('Импорт',[]); state.dictionaries.push(dict); state.activeDictId=dict.id; } dict.words=parsed; saveState(); buildBlockSelector(); changeBlock(); renderDictList(); alert('Готово!'); closeModal('dataModal'); } else alert('Не удалось распознать слова.'); event.target.value=''; };
+  reader.onload=e=>{ const parsed=parseLines(e.target.result); if(parsed.length){ let dict=getActiveDict(); if(!dict){ dict=createDefaultDictionary('Импорт',[]); state.dictionaries.push(dict); state.activeDictId=dict.id; } dict.words=parsed; saveState(); changeBlock(); renderDictList(); alert('Готово!'); closeModal('dataModal'); } else alert('Не удалось распознать слова.'); event.target.value=''; };
   reader.readAsText(file,'UTF-8');
 }
 function importFromText(){
   const parsed=parseLines(document.getElementById('pasteArea').value); if(!parsed.length)return alert('Введите строки word - перевод');
   let dict=getActiveDict(); if(!dict){ const name=prompt('Название словаря:','Мой словарь'); if(!name)return; dict=createDefaultDictionary(name,[]); state.dictionaries.push(dict); state.activeDictId=dict.id; }
   let cnt=0; parsed.forEach(it=>{ if(!dict.words.some(v=>v.en.toLowerCase()===it.en.toLowerCase())){dict.words.push(it);cnt++;} });
-  document.getElementById('pasteArea').value=''; saveState(); buildBlockSelector(); changeBlock(); renderDictList(); alert('Добавлено: '+cnt);
+  document.getElementById('pasteArea').value=''; saveState(); changeBlock(); renderDictList(); alert('Добавлено: '+cnt);
 }
 function exportCurrentCSV(){
   const dict=getActiveDict(); if(!dict)return alert('Нет словаря.');
@@ -761,7 +775,7 @@ function resetProgress(){
 }
 
 try{ speech.init(); }catch(e){}
-loadState(); evaluateStreak(); buildBlockSelector(); changeBlock(); updateHeaderUI(); setCainImage('idle');
+loadState(); evaluateStreak(); changeBlock(); updateHeaderUI(); setCainImage('idle');
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) evaluateStreak(); });
 </script>
 </body>
