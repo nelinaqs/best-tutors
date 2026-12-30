@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Cain Vocab Trainer v2.5</title>
+<title>Cain Vocab Trainer v2.8</title>
 <style>
 :root{
   --bg:#0d0e12;
@@ -21,9 +21,6 @@
   --accent-bottom:#5e0c1c;
   --accent-border:#b52b49;
   --accent-glow:rgba(156,32,59,.55);
-  --wine-dark:#3b111c;
-  --wine-dark-2:#2e0f18;
-  --wine-border:#782034;
   --gold:#d4af37;
   --success:#2ea043;
 }
@@ -89,6 +86,7 @@ main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-item
 .btn-repeat:active,.btn-know:active{transform:scale(.97)}
 .btn-repeat{background:linear-gradient(180deg,#4a1422,#331019);color:#f7e4e8;border:1px solid #782034}
 .btn-know{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));color:#fff;border:1px solid var(--accent-border);box-shadow:0 4px 16px rgba(122,16,36,.5)}
+.btn-know.already{background:linear-gradient(180deg,#3a2a2f,#2a1e22);border-color:#5a434a;color:#c9b8be;box-shadow:none}
 .quiz-options{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .quiz-opt{background:linear-gradient(180deg,#2c1018,#1f0b11);border:1px solid #5e1727;color:var(--text);padding:14px 16px;border-radius:12px;text-align:left;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s}
 .quiz-opt.correct{background:rgba(46,160,67,.25);border-color:var(--success)}
@@ -129,7 +127,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 .voice-toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer}
 .voice-toggle input{width:18px;height:18px;accent-color:var(--accent-border)}
 
-/* ---------- Окно серии ---------- */
+/* Окно серии */
 #streakModal{align-items:center;justify-content:center;padding:16px;background:rgba(8,9,13,.82)}
 .streak-dialog{width:min(88vw,340px);max-height:92vh;overflow-y:auto;background:#161821;border:1px solid #3a2330;border-radius:20px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;gap:12px}
 .streak-photo{width:200px;height:200px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a1a22,#120c10);display:flex;align-items:center;justify-content:center;border:1px solid #3a2330;position:relative;flex-shrink:0}
@@ -138,10 +136,23 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 .streak-photo img.loaded + .candle-stage{display:none}
 .streak-title{font-size:18px;font-weight:700}
 .streak-sub{font-size:13px;color:var(--muted);line-height:1.45;max-width:280px}
+
+/* Предупреждение при возобновлении */
+.streak-warning{
+  width:100%;
+  background:rgba(212,175,55,.12);
+  border:1px solid rgba(212,175,55,.45);
+  color:#f0d78c;
+  font-size:12px;
+  line-height:1.45;
+  padding:10px 12px;
+  border-radius:10px;
+  text-align:left;
+}
+
 .streak-actions{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:2px}
 .streak-actions .full-btn{margin-top:0}
 
-/* Большая свечка */
 .candle-stage{position:relative;width:150px;height:190px}
 .big-candle-body{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:52px;height:110px;border-radius:6px 6px 4px 4px;background:linear-gradient(to right,#cfc0a5,#fff8ec 45%,#c0ae90);box-shadow:inset 0 -6px 10px rgba(0,0,0,.15),0 4px 10px rgba(0,0,0,.3);transition:filter .5s}
 .big-candle-body::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:3px;height:10px;background:#3a2a1c;border-radius:2px}
@@ -280,7 +291,7 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 <!-- Data / Dictionaries Modal -->
 <div class="modal" id="dataModal">
   <div class="modal-header">
-    <div>📚 Словари и данные <span style="font-size:10px;color:#b88;opacity:.8">v2.5</span></div>
+    <div>📚 Словари и данные <span style="font-size:10px;color:#b88;opacity:.8">v2.8</span></div>
     <button class="icon-btn" type="button" onclick="closeModal('dataModal')">Закрыть ✕</button>
   </div>
   <div class="modal-body">
@@ -343,6 +354,9 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
     </div>
     <div class="streak-title" id="streakTitle">Серия началась...</div>
     <div class="streak-sub" id="streakSub"></div>
+    <div class="streak-warning" id="streakWarning" style="display:none">
+      ⚠️ Важно: восстановление серии стоит 100 ❤️ и списывает их, поэтому после возобновления серии стадия отношений может откатиться на одну вниз, пока снова не наберёшь 100.
+    </div>
     <div class="streak-actions">
       <button class="full-btn" type="button" id="streakRestoreBtn" onclick="restoreStreak()">🔥 Возобновить серию за 100 ❤️</button>
       <button class="full-btn" type="button" id="streakCloseBtn" onclick="closeModal('streakModal')">Продолжить</button>
@@ -362,6 +376,7 @@ const STREAK_FILES = {
 };
 const BLOCK_SIZE = 24;
 const STORAGE_KEY = 'cain_state_v2';
+const RESTORE_WARNING = '⚠️ Важно: восстановление серии стоит 100 ❤️ и списывает их, поэтому после возобновления серии стадия отношений может откатиться на одну вниз, пока снова не наберёшь 100.';
 
 let state = null;
 let deck = [];
@@ -374,6 +389,27 @@ const resolvedCain = { idle:null, happy:null, cold:null };
 const triedCain = { idle:0, happy:0, cold:0 };
 const resolvedStreak = { started:null, broken:null };
 const triedStreak = { started:0, broken:0 };
+
+// ---------- Ключи слов ----------
+function wordKey(w){ return String(w || '').trim().toLowerCase(); }
+function isHeartAwarded(word){
+  if(!state || !Array.isArray(state.awardedWords)) return false;
+  return state.awardedWords.indexOf(wordKey(word)) !== -1;
+}
+function awardHeart(word, dict){
+  if(!state) return false;
+  if(!Array.isArray(state.awardedWords)) state.awardedWords = [];
+  const k = wordKey(word);
+  if(!k) return false;
+  if(state.awardedWords.indexOf(k) !== -1) return false;
+  state.awardedWords.push(k);
+  if(dict){
+    if(!Array.isArray(dict.heartWords)) dict.heartWords = [];
+    if(dict.heartWords.indexOf(k) === -1) dict.heartWords.push(k);
+  }
+  state.hearts = (state.hearts || 0) + 1;
+  return true;
+}
 
 // ---------- Даты ----------
 function getTodayStr(){
@@ -393,8 +429,8 @@ function defaultStreak(){
 function isFirstBlockComplete(dict){
   if(!dict || !Array.isArray(dict.words) || !dict.words.length) return false;
   const block = dict.words.slice(0, Math.min(BLOCK_SIZE, dict.words.length));
-  const known = new Set(dict.known || []);
-  return block.every(function(w){ return known.has(w.en.toLowerCase()); });
+  const known = new Set((dict.known || []).map(wordKey));
+  return block.every(function(w){ return known.has(wordKey(w.en)); });
 }
 function evaluateStreak(){
   if(!state) return;
@@ -495,8 +531,8 @@ function showStreakInfo(){
   if(s.broken){
     const was = s.savedCount || 0;
     if(state.hearts >= 100){
-      if(confirm('🕯️ Серия прервалась.\nБыла серия: ' + was + ' дн.\nВозобновить серию за 100 ❤️?\n(У тебя ' + state.hearts + ' ❤️)')){
-        restoreStreak();
+      if(confirm('🕯️ Серия прервалась.\nБыла серия: ' + was + ' дн.\n\n' + RESTORE_WARNING + '\n\nВозобновить серию за 100 ❤️?\n(У тебя ' + state.hearts + ' ❤️)')){
+        restoreStreak(true);
       }
     } else {
       alert('🕯️ Серия прервалась. Была серия: ' + was + ' дн.\nЧтобы возобновить, нужно 100 ❤️ (у тебя ' + state.hearts + ').');
@@ -510,13 +546,16 @@ function showStreakInfo(){
     alert('🕯️ Серия: ' + s.count + ' дн. подряд!\nПозанимайся сегодня, чтобы продлить серию и не дать свече погаснуть.');
   }
 }
-function restoreStreak(){
+function restoreStreak(skipConfirm){
   if(!state || !state.streak) return;
   const s = state.streak;
   if(!s.broken){ closeModal('streakModal'); return; }
   if(state.hearts < 100){
     alert('Не хватает сердец: нужно 100 ❤️, у тебя ' + state.hearts + '.');
     return;
+  }
+  if(!skipConfirm){
+    if(!confirm(RESTORE_WARNING + '\n\nВозобновить серию за 100 ❤️?\n(У тебя ' + state.hearts + ' ❤️)')) return;
   }
   state.hearts -= 100;
   s.count = Math.max(1, s.savedCount || 1);
@@ -557,6 +596,7 @@ function showStreakModal(type){
   if(!modal) return;
   const title = document.getElementById('streakTitle');
   const sub = document.getElementById('streakSub');
+  const warning = document.getElementById('streakWarning');
   const restoreBtn = document.getElementById('streakRestoreBtn');
   const closeBtn = document.getElementById('streakCloseBtn');
   const candle = document.getElementById('candleStage');
@@ -572,6 +612,7 @@ function showStreakModal(type){
   if(type === 'started'){
     title.textContent = 'Серия началась...';
     sub.textContent = 'Первый модуль пройден! Свеча зажжена — не пропускай занятия, чтобы она горела.';
+    if(warning) warning.style.display = 'none';
     restoreBtn.style.display = 'none';
     closeBtn.textContent = 'Отлично';
   } else {
@@ -585,11 +626,12 @@ function showStreakModal(type){
       restoreBtn.style.display = 'block';
       restoreBtn.disabled = false;
       restoreBtn.textContent = '🔥 Возобновить серию за 100 ❤️';
-      subText += ' Можно возобновить за 100 ❤️.';
+      if(warning) warning.style.display = 'block';
     } else {
       restoreBtn.style.display = 'block';
       restoreBtn.disabled = true;
       restoreBtn.textContent = '🔥 Возобновить за 100 ❤️';
+      if(warning) warning.style.display = 'none';
       subText += ' Нужно 100 ❤️ (у тебя ' + state.hearts + ').';
     }
     sub.textContent = subText;
@@ -701,7 +743,7 @@ function getActiveDict(){
   return state.dictionaries.find(function(d){return d.id===state.activeDictId;}) || state.dictionaries[0];
 }
 function getVocab(){ const d=getActiveDict(); return d ? d.words : []; }
-function addKnown(en){ const d=getActiveDict(); if(!d)return; const l=en.toLowerCase(); if(!d.known.includes(l)) d.known.push(l); }
+function addKnown(en){ const d=getActiveDict(); if(!d)return; const l=wordKey(en); if(!d.known.map(wordKey).includes(l)) d.known.push(l); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
 function loadState(){
@@ -710,12 +752,15 @@ function loadState(){
     try{
       state=JSON.parse(raw);
       if(!Array.isArray(state.dictionaries)) state.dictionaries=[];
+      if(!Array.isArray(state.awardedWords)) state.awardedWords=[];
       state.dictionaries.forEach(function(d){
         if(!d.id)d.id=makeId();
         if(!d.name)d.name='Словарь';
         if(!Array.isArray(d.words))d.words=[];
         if(!Array.isArray(d.known))d.known=[];
-        if(!Array.isArray(d.heartWords)) d.heartWords = d.known.slice();
+        if(!Array.isArray(d.heartWords)) d.heartWords = [];
+        d.known.forEach(function(w){ if(state.awardedWords.indexOf(wordKey(w))===-1) state.awardedWords.push(wordKey(w)); });
+        d.heartWords.forEach(function(w){ if(state.awardedWords.indexOf(wordKey(w))===-1) state.awardedWords.push(wordKey(w)); });
       });
       if(state.dictionaries.length && (!state.activeDictId || !state.dictionaries.some(function(d){return d.id===state.activeDictId;}))) state.activeDictId=state.dictionaries[0].id;
       if(!state.dictionaries.length) state.activeDictId=null;
@@ -743,12 +788,13 @@ function loadState(){
   const hearts=oldHearts?parseInt(oldHearts,10):0;
   let chat=[]; if(oldChat){ try{ const p=JSON.parse(oldChat); if(Array.isArray(p)&&p.length) chat=p; }catch(e){} }
   if(!chat.length) chat=[{sender:'cain',text:"You're finally here. Don't waste my time—show me what you've learned."}];
-  let dicts=[], activeId=null;
+  let dicts=[], activeId=null, awarded=[];
   if(words.length){
+    known.forEach(function(w){ if(awarded.indexOf(wordKey(w))===-1) awarded.push(wordKey(w)); });
     const d={id:makeId(),name:'Основной',words:words,known:known,heartWords:known.slice()};
     dicts.push(d); activeId=d.id;
   }
-  state={version:2,dictionaries:dicts,activeDictId:activeId,hearts:hearts,chat:chat,speech:{autoSpeak:false,rate:1.0},streak:defaultStreak()};
+  state={version:2,dictionaries:dicts,activeDictId:activeId,hearts:hearts,chat:chat,speech:{autoSpeak:false,rate:1.0},streak:defaultStreak(),awardedWords:awarded};
   saveState();
 }
 function saveState(){ if(!state)return; try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){} updateHeaderUI(); }
@@ -763,8 +809,8 @@ function updateHeaderUI(){
   const ex=document.getElementById('exportDictName');
   if(dict){
     if(n)n.textContent=dict.name;
-    const hw=Array.isArray(dict.heartWords)?dict.heartWords.length:0;
-    if(s)s.textContent=dict.words.length+' слов · '+hw+'/'+dict.words.length+' ❤️';
+    const heartCount=dict.words.filter(function(w){ return isHeartAwarded(w.en); }).length;
+    if(s)s.textContent=dict.words.length+' слов · '+dict.known.length+' выучено · ❤️ '+heartCount+'/'+dict.words.length;
     if(k)k.textContent='Выучено: '+dict.known.length;
     if(ex)ex.textContent=dict.name;
   }else{
@@ -774,7 +820,12 @@ function updateHeaderUI(){
     if(ex)ex.textContent='—';
   }
   const label=document.getElementById('affinityLabel');
-  if(label){ if(state.hearts<25)label.textContent='Холоден'; else if(state.hearts<60)label.textContent='Сдержанный интерес'; else label.textContent='Доверие и тепло'; }
+  if(label){
+    if(state.hearts<25)label.textContent='Холоден';
+    else if(state.hearts<60)label.textContent='Сдержанный интерес';
+    else if(state.hearts<100)label.textContent='Доверие и тепло';
+    else label.textContent='Одержимость';
+  }
   updateStreakUI();
 }
 
@@ -787,12 +838,18 @@ function triggerCainReaction(isHappy, customText){
   if(isHappy){
     setCainImage('happy');
     avatar.classList.add('happy');
-    const lines=state.hearts>=60?["Impressive, as always.","Good job.","You never disappoint."]:["Not bad.","Acceptable.","Keep going."];
+    let lines;
+    if(state.hearts>=100) lines=["Perfect. Just as I knew you would.","My clever thing.","You're mine, and you know it.","That's my girl."];
+    else if(state.hearts>=60) lines=["Impressive, as always.","Good job.","You never disappoint."];
+    else lines=["Not bad.","Acceptable.","Keep going."];
     bubble.textContent=customText||lines[Math.floor(Math.random()*lines.length)];
   }else{
     setCainImage('cold');
     avatar.classList.add('angry');
-    const lines=state.hearts>=60?["Focus. Try again.","You know this one."]:["Pathetic.","Focus!","Wrong again."];
+    let lines;
+    if(state.hearts>=100) lines=["No, no... focus on me.","You're slipping. I won't let you.","Try again. For me.","Don't make me repeat myself."];
+    else if(state.hearts>=60) lines=["Focus. Try again.","You know this one."];
+    else lines=["Pathetic.","Focus!","Wrong again."];
     bubble.textContent=customText||lines[Math.floor(Math.random()*lines.length)];
   }
   bubble.classList.add('show');
@@ -800,6 +857,19 @@ function triggerCainReaction(isHappy, customText){
   window.cainTimer=setTimeout(function(){
     avatar.classList.remove('happy','angry');
     setCainImage('idle');
+    bubble.classList.remove('show');
+  },1100);
+}
+function triggerCainNeutral(text){
+  const avatar=document.getElementById('cainAvatar');
+  const bubble=document.getElementById('cainBubble');
+  if(!avatar||!bubble)return;
+  avatar.classList.remove('happy','angry');
+  setCainImage('idle');
+  bubble.textContent=text||'Already counted.';
+  bubble.classList.add('show');
+  clearTimeout(window.cainTimer);
+  window.cainTimer=setTimeout(function(){
     bubble.classList.remove('show');
   },1100);
 }
@@ -895,8 +965,9 @@ function renderCurrent(){
     document.getElementById('tapHint').textContent='Нажми на карточку, чтобы перевернуть';
     const btnKnow=document.getElementById('btnKnow');
     if(btnKnow){
-      const already=dict && Array.isArray(dict.heartWords) && dict.heartWords.includes(item.en.toLowerCase());
-      btnKnow.textContent = already ? 'Знаю' : 'Знаю (+❤️)';
+      const already=isHeartAwarded(item.en);
+      btnKnow.textContent = already ? 'Знаю ✓' : 'Знаю (+❤️)';
+      btnKnow.classList.toggle('already', already);
     }
   }else{
     flashView.style.display='none';
@@ -922,21 +993,16 @@ function flipCard(){
 function handleAnswer(isCorrect,e){
   if(!deck.length)return;
   const item=deck[currentIndex];
+  const dict=getActiveDict();
   if(isCorrect){
-    const dict=getActiveDict();
-    let gained=false;
-    if(dict){
-      if(!Array.isArray(dict.heartWords)) dict.heartWords=[];
-      const lower=item.en.toLowerCase();
-      if(!dict.heartWords.includes(lower)){
-        dict.heartWords.push(lower);
-        state.hearts+=1;
-        gained=true;
-      }
-      addKnown(item.en);
+    addKnown(item.en);
+    const gained = awardHeart(item.en, dict);
+    if(gained){
+      spawnFloatingHeart(e);
+      triggerCainReaction(true);
+    } else {
+      triggerCainNeutral('Уже засчитано.');
     }
-    if(gained){ spawnFloatingHeart(e); triggerCainReaction(true); }
-    else { triggerCainReaction(true, 'Already counted.'); }
   } else {
     triggerCainReaction(false);
   }
@@ -959,22 +1025,17 @@ function renderQuiz(correctItem){
     const btn=document.createElement('button'); btn.type='button'; btn.className='quiz-opt'; btn.textContent=choice.ru;
     btn.onclick=function(e){
       box.querySelectorAll('.quiz-opt').forEach(function(b){b.disabled=true;});
+      const dict=getActiveDict();
       if(choice.en===correctItem.en){
         btn.classList.add('correct');
-        const dict=getActiveDict();
-        let gained=false;
-        if(dict){
-          if(!Array.isArray(dict.heartWords)) dict.heartWords=[];
-          const lower=correctItem.en.toLowerCase();
-          if(!dict.heartWords.includes(lower)){
-            dict.heartWords.push(lower);
-            state.hearts+=1;
-            gained=true;
-          }
-          addKnown(correctItem.en);
+        addKnown(correctItem.en);
+        const gained = awardHeart(correctItem.en, dict);
+        if(gained){
+          spawnFloatingHeart(e);
+          triggerCainReaction(true);
+        } else {
+          triggerCainNeutral('Уже засчитано.');
         }
-        if(gained){ spawnFloatingHeart(e); triggerCainReaction(true); }
-        else { triggerCainReaction(true, 'Already counted.'); }
       } else {
         btn.classList.add('wrong');
         triggerCainReaction(false);
@@ -992,7 +1053,11 @@ function openChat(){
   setCainImage('idle');
   setChatAvatar();
   document.getElementById('chatModal').classList.add('open');
-  const status=state.hearts<25?'Cold (0–24 ❤️)':state.hearts<60?'Warmer (25–59 ❤️)':'Soft & Devoted (60+ ❤️)';
+  let status;
+  if(state.hearts<25) status='Cold (0–24 ❤️)';
+  else if(state.hearts<60) status='Warmer (25–59 ❤️)';
+  else if(state.hearts<100) status='Soft & Devoted (60–99 ❤️)';
+  else status='Obsessed (100+ ❤️)';
   document.getElementById('chatBondStatus').textContent=status;
   renderChat();
 }
@@ -1029,11 +1094,16 @@ function generateCainReply(userText){
     if(lower.includes('hi')||lower.includes('hello')) return "You're back. Good. I actually expected you to show up today.";
     if(lower.includes('tired')||lower.includes('hard')) return "Take a short breath, then keep going. You're doing better than most mortals.";
     return "I see you're making progress. Let's test your memory—do you still remember '"+w+"'?";
-  }else{
+  }else if(state.hearts<100){
     if(lower.includes('hi')||lower.includes('hello')) return "There you are. Honestly, the silence was getting dull without you.";
     if(lower.includes('love')||lower.includes('miss')) return "Careful... keep talking like that and I might never let you leave my side.";
     if(lower.includes('tired')) return "Rest for a moment if you need to. You've already proven your dedication to me.";
     return "I enjoy talking with you. By the way, '"+w+"' suits the mood today—don't forget it.";
+  }else{
+    if(lower.includes('hi')||lower.includes('hello')) return "You came back to me. Of course you did.";
+    if(lower.includes('love')||lower.includes('miss')) return "You're mine. Say it again.";
+    if(lower.includes('tired')) return "Rest now. I'll watch over you.";
+    return "You're all mine now. Don't forget it. And don't forget '"+w+"' either.";
   }
 }
 async function inspectWord(word){
@@ -1088,10 +1158,10 @@ function renderDictList(){
   }
   state.dictionaries.forEach(function(d){
     const isActive=d.id===state.activeDictId;
-    const hw=Array.isArray(d.heartWords)?d.heartWords.length:0;
+    const heartCount=d.words.filter(function(w){return isHeartAwarded(w.en);}).length;
     const item=document.createElement('div'); item.className='dict-item'+(isActive?' active':'');
     const top=document.createElement('div'); top.className='dict-item-top';
-    top.innerHTML='<div class="dict-item-name">'+escapeHtml(d.name)+(isActive?'<span class="dict-item-badge">активный</span>':'')+'</div><div class="dict-item-stats">'+d.words.length+' слов · '+d.known.length+' выучено · '+hw+'/'+d.words.length+' ❤️</div>';
+    top.innerHTML='<div class="dict-item-name">'+escapeHtml(d.name)+(isActive?'<span class="dict-item-badge">активный</span>':'')+'</div><div class="dict-item-stats">'+d.words.length+' слов · '+d.known.length+' выучено · ❤️ '+heartCount+'/'+d.words.length+'</div>';
     item.appendChild(top);
     const actions=document.createElement('div'); actions.className='dict-item-actions';
     if(!isActive){ const sw=document.createElement('button'); sw.type='button'; sw.className='icon-btn'; sw.textContent='Переключить'; sw.onclick=function(){switchDict(d.id);}; actions.appendChild(sw); }
@@ -1183,7 +1253,12 @@ function resetProgress(){
   const dict=getActiveDict();
   if(!dict) return alert('Нет активного словаря.');
   if(confirm('Сбросить прогресс словаря «'+dict.name+'» ('+dict.known.length+' выучено) и все сердца?')){
-    dict.known=[]; dict.heartWords=[]; state.hearts=0; saveState(); renderCurrent(); renderDictList();
+    if(Array.isArray(state.awardedWords)){
+      const keys=dict.words.map(function(w){return wordKey(w.en);});
+      state.awardedWords=state.awardedWords.filter(function(k){ return keys.indexOf(k)===-1; });
+    }
+    dict.known=[]; dict.heartWords=[]; state.hearts=0;
+    saveState(); renderCurrent(); renderDictList();
   }
 }
 
