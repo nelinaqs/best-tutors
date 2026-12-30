@@ -7,55 +7,86 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Cain Vocab Trainer</title>
 <style>
-:root{--bg:#0d0e12;--card:#161821;--card-border:#282c3a;--text:#eceef4;--muted:#8b92a8;--accent:#d92638;--accent-glow:rgba(217,38,56,.55);--gold:#d4af37;--success:#2ea043}
+:root{
+  --bg:#0d0e12;
+  --card:#161821;
+  --card-border:#282c3a;
+  --text:#eceef4;
+  --muted:#8b92a8;
+  --accent:#9b1b30;
+  --accent-top:#a82038;
+  --accent-bottom:#7a1425;
+  --accent-border:#b8324a;
+  --accent-glow:rgba(155,27,48,.55);
+  --gold:#d4af37;
+  --success:#2ea043;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#12141c;border-bottom:1px solid var(--card-border);position:sticky;top:0;z-index:20}
 .cain-trigger{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}
 .cain-avatar-wrap{width:58px;height:58px;border-radius:50%;background:#1a2330;border:2px solid #3a3f54;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .2s,box-shadow .25s,border-color .25s;flex-shrink:0;overflow:hidden}
-.cain-avatar-wrap.happy{border-color:var(--accent);box-shadow:0 0 22px var(--accent-glow),0 0 8px rgba(255,30,56,.85);animation:happyPop .45s ease}
+.cain-avatar-wrap.happy{border-color:var(--accent-border);box-shadow:0 0 22px var(--accent-glow),0 0 8px rgba(184,50,74,.85);animation:happyPop .45s ease}
 @keyframes happyPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 .cain-avatar-wrap.angry{border-color:#7b1fa2;box-shadow:0 0 22px rgba(123,31,162,.85),inset 0 0 12px #000;animation:shake .38s ease-in-out}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-3deg)}40%{transform:translateX(5px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .cain-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#1a2330}
 .cain-avatar-wrap::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s}
-.cain-avatar-wrap.happy::after{opacity:1;background:radial-gradient(circle,transparent 52%,rgba(217,38,56,.55) 100%)}
+.cain-avatar-wrap.happy::after{opacity:1;background:radial-gradient(circle,transparent 52%,rgba(155,27,48,.58) 100%)}
 .cain-avatar-wrap.angry::after{opacity:1;background:radial-gradient(circle,transparent 48%,rgba(123,31,162,.62) 100%)}
 .cain-name{font-size:13px;font-weight:700}
 .cain-status{font-size:11px;color:var(--muted);margin-top:2px}
-.cain-bubble{position:absolute;left:66px;top:4px;background:#1f2330;border:1px solid #3c4257;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:30}
+.cain-bubble{position:absolute;left:66px;top:4px;background:#24141c;border:1px solid #5c2232;color:#fff;font-size:12px;padding:4px 9px;border-radius:12px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;z-index:30}
 .cain-bubble.show{opacity:1;transform:translateY(0)}
 .stats-box{display:flex;align-items:center;gap:8px}
-.hearts-badge{background:rgba(217,38,56,.15);border:1px solid rgba(217,38,56,.4);color:#ff6b7a;padding:6px 10px;border-radius:20px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px}
-.icon-btn{background:var(--card);border:1px solid var(--card-border);color:var(--text);padding:7px 10px;border-radius:10px;font-size:13px;cursor:pointer}
+.hearts-badge{background:rgba(155,27,48,.18);border:1px solid rgba(184,50,74,.5);color:#ff7c8e;padding:6px 10px;border-radius:20px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px}
+.icon-btn{background:#2a141c;border:1px solid #5c2232;color:#f3dce2;padding:7px 10px;border-radius:10px;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.icon-btn:active{background:#4a1928;transform:scale(.96)}
 .float-heart{position:fixed;font-size:26px;pointer-events:none;z-index:100;animation:floatUp .85s ease-out forwards}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(.7)}50%{opacity:1;transform:translateY(-45px) scale(1.25)}100%{opacity:0;transform:translateY(-90px) scale(.9)}}
+
+/* ---------- Огонёк серии (свечка) ---------- */
+.streak-badge{background:rgba(120,120,130,.12);border:1px solid rgba(120,120,130,.3);color:#8b92a8;padding:5px 9px;border-radius:20px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer;position:relative;transition:background .3s,border-color .3s,color .3s,box-shadow .3s}
+.streak-badge.lit{background:rgba(255,152,0,.18);border-color:rgba(255,152,0,.65);color:#ffcf66;box-shadow:0 0 12px rgba(255,152,0,.35)}
+.streak-badge.extinguished{background:rgba(120,120,130,.12);border-color:rgba(120,120,130,.3);color:#8b92a8;box-shadow:none}
+.candle-wrap{width:18px;height:22px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex-shrink:0}
+.candle-body{width:9px;height:11px;background:linear-gradient(to right,#d9cbb3,#fff8eb 45%,#c8b79b);border-radius:2px 2px 1px 1px;position:relative;box-shadow:inset 0 -2px 2px rgba(0,0,0,.15);transition:filter .4s,background .4s}
+.candle-body::before{content:"";position:absolute;top:-3.5px;left:50%;transform:translateX(-50%);width:1.5px;height:4px;background:#4a3a2c}
+.candle-flame{position:absolute;bottom:12px;width:10px;height:13px;background:radial-gradient(ellipse at 50% 75%,#fff 0%,#ffe066 30%,#ff9800 65%,rgba(255,87,34,0) 100%);border-radius:50% 50% 45% 45% / 65% 65% 35% 35%;transform-origin:bottom center;animation:flicker 1.1s infinite ease-in-out;filter:drop-shadow(0 0 5px rgba(255,152,0,.85));transition:opacity .45s,transform .45s;opacity:1;pointer-events:none}
+@keyframes flicker{0%,100%{transform:scale(1) translateY(0) rotate(-1.5deg)}25%{transform:scale(.94,1.05) translateY(-.5px) rotate(1deg)}50%{transform:scale(1.06,.96) translateY(-1px) rotate(2deg)}75%{transform:scale(.97,1.03) rotate(-1deg)}}
+.candle-smoke{position:absolute;bottom:13px;width:6px;height:11px;border-radius:50%;background:radial-gradient(ellipse,rgba(180,185,200,.55),rgba(180,185,200,0));opacity:0;pointer-events:none}
+.streak-badge.extinguished .candle-flame{opacity:0;transform:scale(.2);animation:none}
+.streak-badge.extinguished .candle-body{filter:grayscale(.75) brightness(.75)}
+.streak-badge.broken .candle-smoke{opacity:.8;animation:smokeUp 2.5s ease-out infinite}
+@keyframes smokeUp{0%{opacity:.8;transform:translateY(0) scaleX(1)}50%{opacity:.5;transform:translateY(-5px) scaleX(1.4)}100%{opacity:0;transform:translateY(-10px) scaleX(.8)}}
+
 .dict-bar{padding:8px 16px 2px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
 .dict-bar strong{color:var(--text)}
 .controls{padding:8px 16px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-select,.mode-btn{background:var(--card);border:1px solid var(--card-border);color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px}
+select,.mode-btn{background:#24131a;border:1px solid #4d1f2c;color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer}
 .mode-tabs{display:flex;gap:6px}
-.mode-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.mode-btn.active{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));border-color:var(--accent-border);color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(155,27,48,.35)}
 main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:520px;width:100%;margin:0 auto}
 .progress-bar-wrap{width:100%;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
 .progress-track{flex:1;height:6px;background:#1e212d;border-radius:4px;overflow:hidden}
-.progress-fill{height:100%;background:var(--accent);width:0%;transition:width .25s}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent-bottom),var(--accent-border));width:0%;transition:width .25s}
 .flashcard{width:100%;min-height:240px;background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.4);transition:transform .15s;position:relative}
 .flashcard:active{transform:scale(.985)}
 .card-tag{position:absolute;top:14px;left:16px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
-.speak-btn{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#222636;border:1px solid #3a4056;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;transition:background .15s,transform .1s}
+.speak-btn{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#2b151e;border:1px solid #5c2232;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;transition:background .15s,transform .1s}
 .speak-btn:active{background:var(--accent);transform:scale(.92)}
 .word-main{font-size:28px;font-weight:700;margin-bottom:10px;line-height:1.25}
-.word-sub{font-size:19px;color:#b8c0d4;margin-top:8px}
+.word-sub{font-size:22px;color:#b8c0d4;margin-top:8px;font-weight:600;line-height:1.35}
 .tap-hint{position:absolute;bottom:14px;font-size:12px;color:var(--muted)}
 .action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:18px}
-.btn-repeat,.btn-know{padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer}
-.btn-repeat{background:#232736;color:#e0e4f0;border:1px solid #353b50}
-.btn-know{background:var(--accent);color:#fff}
+.btn-repeat,.btn-know{padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;transition:transform .1s,filter .15s}
+.btn-repeat:active,.btn-know:active{transform:scale(.97)}
+.btn-repeat{background:#2a151d;color:#f0d8de;border:1px solid #5e2333}
+.btn-know{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));color:#fff;border:1px solid var(--accent-border);box-shadow:0 4px 14px rgba(155,27,48,.35)}
 .quiz-options{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:16px}
-.quiz-opt{background:var(--card);border:1px solid var(--card-border);color:var(--text);padding:14px 16px;border-radius:12px;text-align:left;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s}
+.quiz-opt{background:#1a1217;border:1px solid #48202b;color:var(--text);padding:14px 16px;border-radius:12px;text-align:left;font-size:15px;cursor:pointer;transition:background .15s,border-color .15s}
 .quiz-opt.correct{background:rgba(46,160,67,.25);border-color:var(--success)}
-.quiz-opt.wrong{background:rgba(217,38,56,.25);border-color:var(--accent)}
+.quiz-opt.wrong{background:rgba(155,27,48,.3);border-color:var(--accent-border)}
 .quiz-opt:disabled{cursor:default}
 .modal{display:none;position:fixed;inset:0;background:rgba(8,9,13,.95);z-index:50;flex-direction:column}
 .modal.open{display:flex}
@@ -65,30 +96,43 @@ main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-item
 .modal-body{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:84%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.45}
 .msg.cain{align-self:flex-start;background:#1c202e;border:1px solid #2e344a}
-.msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.user{align-self:flex-end;background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));color:#fff;border:1px solid var(--accent-border)}
 .clickable-word{border-bottom:1px dashed rgba(255,255,255,.35);cursor:pointer;padding:0 1px}
-.clickable-word:hover{color:#ff8a96}
-.word-popup{background:#1e2230;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;margin:8px 16px;display:none;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.clickable-word:hover{color:#ff9aa9}
+.word-popup{background:#24141c;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;margin:8px 16px;display:none;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
 .chat-input-row{padding:12px 16px;background:#13151e;border-top:1px solid var(--card-border);display:flex;gap:8px}
-.chat-input-row input{flex:1;background:#1b1e2b;border:1px solid #30364a;color:#fff;padding:11px 14px;border-radius:12px;font-size:14px}
-.chat-input-row button{background:var(--accent);color:#fff;border:none;padding:0 18px;border-radius:12px;font-weight:600;cursor:pointer}
+.chat-input-row input{flex:1;background:#1b1218;border:1px solid #4d1f2c;color:#fff;padding:11px 14px;border-radius:12px;font-size:14px}
+.chat-input-row button{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));color:#fff;border:1px solid var(--accent-border);padding:0 18px;border-radius:12px;font-weight:600;cursor:pointer}
 .data-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px}
 .data-card h4{margin-bottom:8px;font-size:15px}
 .data-card p{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.4}
-.full-btn{width:100%;padding:11px;border-radius:10px;border:1px solid #3a4056;background:#222636;color:#fff;font-size:14px;cursor:pointer;margin-top:6px}
-textarea{width:100%;height:90px;background:#101218;border:1px solid #30364a;color:#fff;border-radius:10px;padding:10px;font-size:13px;margin-bottom:8px;font-family:inherit}
+.full-btn{width:100%;padding:11px;border-radius:10px;border:1px solid #632334;background:#2d151e;color:#fff;font-size:14px;cursor:pointer;margin-top:6px;transition:background .15s,transform .1s}
+.full-btn:active{background:#4a1928;transform:scale(.98)}
+textarea{width:100%;height:90px;background:#101218;border:1px solid #4d1f2c;color:#fff;border-radius:10px;padding:10px;font-size:13px;margin-bottom:8px;font-family:inherit}
 input[type="file"]{color:var(--muted);font-size:13px}
-input[type="range"]{width:100%;accent-color:var(--accent)}
-.dict-item{background:#1e2230;border:1px solid #30364a;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.dict-item.active{border-color:var(--accent)}
+input[type="range"]{width:100%;accent-color:var(--accent-border)}
+.dict-item{background:#1e1419;border:1px solid #48202b;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.dict-item.active{border-color:var(--accent-border)}
 .dict-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .dict-item-name{font-weight:700;font-size:14px}
-.dict-item-badge{font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:1px 6px;margin-left:6px}
+.dict-item-badge{font-size:10px;color:#ff8fa1;border:1px solid var(--accent-border);border-radius:6px;padding:1px 6px;margin-left:6px}
 .dict-item-stats{font-size:11px;color:var(--muted)}
 .dict-item-actions{display:flex;gap:6px;flex-wrap:wrap}
 .dict-item-actions .icon-btn{padding:5px 10px;font-size:12px}
 .voice-toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer}
-.voice-toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.voice-toggle input{width:18px;height:18px;accent-color:var(--accent-border)}
+
+@media (max-width:420px){
+  header{padding:10px 10px;gap:6px}
+  .cain-trigger{gap:8px}
+  .cain-avatar-wrap{width:48px;height:48px}
+  .cain-name{font-size:12px}
+  .cain-status{font-size:10px}
+  .stats-box{gap:5px}
+  .icon-btn{padding:6px 8px;font-size:12px}
+  .hearts-badge{padding:5px 8px;font-size:13px}
+  .streak-badge{padding:4px 7px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -105,6 +149,14 @@ input[type="range"]{width:100%;accent-color:var(--accent)}
     </div>
   </div>
   <div class="stats-box">
+    <div class="streak-badge extinguished" id="streakBadge" onclick="showStreakInfo()" title="Серия занятий">
+      <div class="candle-wrap">
+        <div class="candle-flame"></div>
+        <div class="candle-body"></div>
+        <div class="candle-smoke"></div>
+      </div>
+      <span id="streakCount">0</span>
+    </div>
     <div class="hearts-badge">❤️ <span id="heartsCount">0</span></div>
     <button class="icon-btn" type="button" onclick="openDataModal()">📚 Словари</button>
   </div>
@@ -129,6 +181,14 @@ input[type="range"]{width:100%;accent-color:var(--accent)}
     <span id="progressText">0 / 0</span>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <span id="knownCountText">Выучено: 0</span>
+  </div>
+
+  <div id="emptyStateView" style="display:none;width:100%">
+    <div class="flashcard" style="cursor:default;min-height:260px">
+      <div class="word-main" id="emptyStateTitle" style="font-size:20px;line-height:1.4;max-width:300px"></div>
+      <div class="word-sub" id="emptyStateSub" style="font-size:14px;margin-top:10px;max-width:300px"></div>
+      <button class="btn-know" type="button" id="emptyStateBtn" style="margin-top:18px;padding:12px 22px" onclick="handleEmptyStateAction()">➕ Добавить словарь</button>
+    </div>
   </div>
 
   <div id="flashView" style="width:100%">
@@ -234,25 +294,11 @@ input[type="range"]{width:100%;accent-color:var(--accent)}
 </div>
 
 <script>
-// Учитываем твои файлы с двойным расширением .jpg.jpg + обычные варианты
 const CAIN_FILES = {
   idle:  ['./cain_idle.jpg.jpg',  './cain_idle.jpg',  './cain_idle.png',  './cain_idle.jpeg',  './cain_idle.webp'],
   happy: ['./cain_happy.jpg.jpg', './cain_happy.jpg', './cain_happy.png', './cain_happy.jpeg', './cain_happy.webp'],
   cold:  ['./cain_cold.jpg.jpg',  './cain_cold.jpg',  './cain_cold.png',  './cain_cold.jpeg',  './cain_cold.webp']
 };
-
-const DEFAULT_WORDS = [
-  { en:"pecks", ru:"клевки, легкие поцелуи" },
-  { en:"crisp", ru:"хрустящий, свежий, четкий" },
-  { en:"expeditiously", ru:"быстро, оперативно" },
-  { en:"relentless", ru:"неумолимый, безжалостный" },
-  { en:"whisper", ru:"шёпот, шептать" },
-  { en:"redemption", ru:"искупление" },
-  { en:"abyss", ru:"бездна, пропасть" },
-  { en:"feathers", ru:"перья" },
-  { en:"oblivion", ru:"забвение" },
-  { en:"barrings", ru:"преграды, запреты" }
-];
 const BLOCK_SIZE = 24;
 const STORAGE_KEY = 'cain_state_v2';
 
@@ -265,6 +311,79 @@ let selectedPopupWord = null;
 
 const resolvedCain = { idle:null, happy:null, cold:null };
 const triedCain = { idle:0, happy:0, cold:0 };
+
+// ---------- Даты и серия ----------
+function getTodayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function getYesterdayStr(){
+  const d=new Date();
+  d.setDate(d.getDate()-1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function evaluateStreak(){
+  if(!state) return;
+  if(!state.streak) state.streak={count:0,lastDate:null,broken:false};
+  const today=getTodayStr(), yest=getYesterdayStr(), last=state.streak.lastDate;
+  let changed=false;
+  if(!last){
+    if(state.streak.broken){ state.streak.broken=false; changed=true; }
+  }else if(last===today || last===yest){
+    if(state.streak.broken){ state.streak.broken=false; changed=true; }
+  }else{
+    if(state.streak.count>0 || !state.streak.broken){
+      state.streak.count=0;
+      state.streak.broken=true;
+      changed=true;
+    }
+  }
+  updateStreakUI();
+  if(changed) saveState();
+}
+function recordStudyDay(){
+  if(!state) return;
+  if(!state.streak) state.streak={count:0,lastDate:null,broken:false};
+  const today=getTodayStr(), yest=getYesterdayStr(), last=state.streak.lastDate;
+  if(last===today){ return; }
+  if(last===yest){
+    state.streak.count=(state.streak.count||0)+1;
+    state.streak.lastDate=today;
+    state.streak.broken=false;
+  }else{
+    state.streak.count=1;
+    state.streak.lastDate=today;
+    state.streak.broken=false;
+  }
+  saveState();
+  updateStreakUI();
+}
+function updateStreakUI(){
+  if(!state || !state.streak) return;
+  const badge=document.getElementById('streakBadge');
+  const countEl=document.getElementById('streakCount');
+  if(!badge||!countEl) return;
+  const s=state.streak;
+  const count=s.count||0;
+  const broken=!!s.broken;
+  countEl.textContent=count;
+  badge.classList.toggle('extinguished', count===0 || broken);
+  badge.classList.toggle('broken', broken);
+  badge.classList.toggle('lit', count>0 && !broken);
+}
+function showStreakInfo(){
+  const s=(state&&state.streak)||{count:0,lastDate:null,broken:false};
+  const today=getTodayStr();
+  if(s.broken){
+    alert('🕯️ Свеча погасла...\nТы пропустил день, и серия прервана.\nПозанимайся сегодня, чтобы зажечь её заново!');
+  }else if((s.count||0)===0){
+    alert('🕯️ Свеча ещё не зажжена.\nНачни заниматься сегодня — и серия пойдёт!');
+  }else if(s.lastDate===today){
+    alert('🔥 Серия: '+s.count+' дн. подряд!\nСегодня уже засчитано. Не пропускай завтра.');
+  }else{
+    alert('🕯️ Серия: '+s.count+' дн. подряд!\nПозанимайся сегодня, чтобы продлить серию и не дать свече погаснуть.');
+  }
+}
 
 // ---------- Озвучка ----------
 const speech = {
@@ -355,14 +474,11 @@ function setChatAvatar(){
 function makeId(){ return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function createDefaultDictionary(name, words){ return {id:makeId(),name:name||'Словарь',words:words||[],known:[]}; }
 function getActiveDict(){
-  if(!state || !Array.isArray(state.dictionaries) || !state.dictionaries.length){
-    const d=createDefaultDictionary('Основной',DEFAULT_WORDS.slice());
-    state={version:2,dictionaries:[d],activeDictId:d.id,hearts:0,chat:[{sender:'cain',text:"You're finally here. Don't waste my time—show me what you've learned."}],speech:{autoSpeak:false,rate:1.0}};
-  }
+  if(!state || !Array.isArray(state.dictionaries) || !state.dictionaries.length) return null;
   return state.dictionaries.find(function(d){return d.id===state.activeDictId;}) || state.dictionaries[0];
 }
-function getVocab(){ return getActiveDict().words; }
-function addKnown(en){ const d=getActiveDict(); const l=en.toLowerCase(); if(!d.known.includes(l)) d.known.push(l); }
+function getVocab(){ const d=getActiveDict(); return d ? d.words : []; }
+function addKnown(en){ const d=getActiveDict(); if(!d)return; const l=en.toLowerCase(); if(!d.known.includes(l)) d.known.push(l); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
 function loadState(){
@@ -370,12 +486,14 @@ function loadState(){
   if(raw){
     try{
       state=JSON.parse(raw);
-      if(!Array.isArray(state.dictionaries)||!state.dictionaries.length) state.dictionaries=[createDefaultDictionary('Основной',DEFAULT_WORDS.slice())];
+      if(!Array.isArray(state.dictionaries)) state.dictionaries=[];
       state.dictionaries.forEach(function(d){ if(!d.id)d.id=makeId(); if(!d.name)d.name='Словарь'; if(!Array.isArray(d.words))d.words=[]; if(!Array.isArray(d.known))d.known=[]; });
-      if(!state.activeDictId||!state.dictionaries.some(function(d){return d.id===state.activeDictId;})) state.activeDictId=state.dictionaries[0].id;
+      if(state.dictionaries.length && (!state.activeDictId || !state.dictionaries.some(function(d){return d.id===state.activeDictId;}))) state.activeDictId=state.dictionaries[0].id;
+      if(!state.dictionaries.length) state.activeDictId=null;
       state.hearts=state.hearts||0;
       if(!Array.isArray(state.chat)||!state.chat.length) state.chat=[{sender:'cain',text:"You're finally here. Don't waste my time—show me what you've learned."}];
       if(!state.speech) state.speech={autoSpeak:false,rate:1.0};
+      if(!state.streak) state.streak={count:0,lastDate:null,broken:false};
       return;
     }catch(e){}
   }
@@ -383,27 +501,44 @@ function loadState(){
   const oldKnown=localStorage.getItem('cain_known_v1');
   const oldHearts=localStorage.getItem('cain_hearts_v1');
   const oldChat=localStorage.getItem('cain_chat_v1');
-  let words=DEFAULT_WORDS.slice();
+  let words=[];
   if(oldVocab){ try{ const p=JSON.parse(oldVocab); if(Array.isArray(p)&&p.length) words=p; }catch(e){} }
   let known=[]; if(oldKnown){ try{ const p=JSON.parse(oldKnown); if(Array.isArray(p)) known=p; }catch(e){} }
   const hearts=oldHearts?parseInt(oldHearts,10):0;
   let chat=[]; if(oldChat){ try{ const p=JSON.parse(oldChat); if(Array.isArray(p)&&p.length) chat=p; }catch(e){} }
   if(!chat.length) chat=[{sender:'cain',text:"You're finally here. Don't waste my time—show me what you've learned."}];
-  const d={id:makeId(),name:'Основной',words:words,known:known};
-  state={version:2,dictionaries:[d],activeDictId:d.id,hearts:hearts,chat:chat,speech:{autoSpeak:false,rate:1.0}};
+  let dicts=[], activeId=null;
+  if(words.length){
+    const d={id:makeId(),name:'Основной',words:words,known:known};
+    dicts.push(d); activeId=d.id;
+  }
+  state={version:2,dictionaries:dicts,activeDictId:activeId,hearts:hearts,chat:chat,speech:{autoSpeak:false,rate:1.0},streak:{count:0,lastDate:null,broken:false}};
   saveState();
 }
 function saveState(){ if(!state)return; try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){} updateHeaderUI(); }
 
 function updateHeaderUI(){
-  const h=document.getElementById('heartsCount'); if(h)h.textContent=state.hearts;
+  if(!state)return;
+  const h=document.getElementById('heartsCount'); if(h)h.textContent=state.hearts||0;
   const dict=getActiveDict();
-  const n=document.getElementById('activeDictName'); if(n)n.textContent=dict.name;
-  const s=document.getElementById('activeDictStats'); if(s)s.textContent=dict.words.length+' слов · '+dict.known.length+' выучено';
-  const k=document.getElementById('knownCountText'); if(k)k.textContent='Выучено: '+dict.known.length;
-  const ex=document.getElementById('exportDictName'); if(ex)ex.textContent=dict.name;
+  const n=document.getElementById('activeDictName');
+  const s=document.getElementById('activeDictStats');
+  const k=document.getElementById('knownCountText');
+  const ex=document.getElementById('exportDictName');
+  if(dict){
+    if(n)n.textContent=dict.name;
+    if(s)s.textContent=dict.words.length+' слов · '+dict.known.length+' выучено';
+    if(k)k.textContent='Выучено: '+dict.known.length;
+    if(ex)ex.textContent=dict.name;
+  }else{
+    if(n)n.textContent='Словарей нет';
+    if(s)s.textContent='Добавь первый словарь';
+    if(k)k.textContent='Выучено: 0';
+    if(ex)ex.textContent='—';
+  }
   const label=document.getElementById('affinityLabel');
   if(label){ if(state.hearts<25)label.textContent='Холоден'; else if(state.hearts<60)label.textContent='Сдержанный интерес'; else label.textContent='Доверие и тепло'; }
+  updateStreakUI();
 }
 
 function triggerCainReaction(isHappy, customText){
@@ -443,6 +578,12 @@ function spawnFloatingHeart(e){
 function buildBlockSelector(){
   const select=document.getElementById('blockSelect'); if(!select)return;
   const vocab=getVocab(); select.innerHTML='';
+  if(!vocab.length){
+    const opt=document.createElement('option'); opt.value='-1'; opt.textContent='Нет слов'; select.appendChild(opt);
+    select.disabled=true;
+    return;
+  }
+  select.disabled=false;
   const totalBlocks=Math.ceil(vocab.length/BLOCK_SIZE);
   for(let i=0;i<totalBlocks;i++){
     const start=i*BLOCK_SIZE+1, end=Math.min((i+1)*BLOCK_SIZE,vocab.length);
@@ -453,10 +594,12 @@ function buildBlockSelector(){
 function changeBlock(){
   const vocab=getVocab(); const sel=document.getElementById('blockSelect');
   const val=sel?sel.value:'-1'; const b=val===''?-1:parseInt(val,10);
-  deck=(b===-1||isNaN(b))?vocab.slice():vocab.slice(b*BLOCK_SIZE,b*BLOCK_SIZE+BLOCK_SIZE);
+  if(!vocab.length){ deck=[]; }
+  else deck=(b===-1||isNaN(b))?vocab.slice():vocab.slice(b*BLOCK_SIZE,b*BLOCK_SIZE+BLOCK_SIZE);
   currentIndex=0; isFlipped=false; renderCurrent();
 }
 function shuffleDeck(){
+  if(!deck.length)return;
   for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
   currentIndex=0; isFlipped=false; renderCurrent(); triggerCainReaction(true,'Shuffled.');
 }
@@ -464,44 +607,79 @@ function setMode(mode){
   currentMode=mode;
   document.getElementById('tabFlash').classList.toggle('active',mode==='flash');
   document.getElementById('tabQuiz').classList.toggle('active',mode==='quiz');
-  document.getElementById('flashView').style.display=mode==='flash'?'block':'none';
-  document.getElementById('quizView').style.display=mode==='quiz'?'block':'none';
   renderCurrent();
 }
 function renderCurrent(){
-  if(!deck.length){
-    document.getElementById('cardSideTag').textContent='';
-    document.getElementById('cardMain').textContent='Словарь пуст';
-    document.getElementById('cardSub').textContent='Нажми 📚 Словари → Импорт файла';
-    document.getElementById('cardSub').style.display='block';
-    document.getElementById('tapHint').textContent='';
+  const dict=getActiveDict();
+  const emptyView=document.getElementById('emptyStateView');
+  const flashView=document.getElementById('flashView');
+  const quizView=document.getElementById('quizView');
+
+  if(!dict){
+    deck=[];
+    emptyView.style.display='block';
+    flashView.style.display='none';
+    quizView.style.display='none';
     document.getElementById('progressText').textContent='0 / 0';
     document.getElementById('progressFill').style.width='0%';
-    if(currentMode==='quiz'){ document.getElementById('quizQuestion').textContent='Словарь пуст'; document.getElementById('quizOptions').innerHTML=''; }
+    document.getElementById('emptyStateTitle').textContent='Здесь ещё нет словарей, добавь новый, чтобы начать учиться!';
+    document.getElementById('emptyStateSub').textContent='Нажми на кнопку ниже — создай словарь и загрузи свои слова.';
+    document.getElementById('emptyStateBtn').textContent='➕ Добавить словарь';
     return;
   }
+
+  if(!deck.length){
+    emptyView.style.display='block';
+    flashView.style.display='none';
+    quizView.style.display='none';
+    document.getElementById('progressText').textContent='0 / 0';
+    document.getElementById('progressFill').style.width='0%';
+    document.getElementById('emptyStateTitle').textContent='В этом словаре пока нет слов';
+    document.getElementById('emptyStateSub').textContent='Открой 📚 Словари → Импорт файла или добавь слова вручную.';
+    document.getElementById('emptyStateBtn').textContent='📚 Открыть словари';
+    return;
+  }
+
+  emptyView.style.display='none';
   if(currentIndex>=deck.length) currentIndex=0;
   const item=deck[currentIndex];
   document.getElementById('progressText').textContent=(currentIndex+1)+' / '+deck.length;
   document.getElementById('progressFill').style.width=(((currentIndex+1)/deck.length)*100)+'%';
+
   if(currentMode==='flash'){
+    flashView.style.display='block';
+    quizView.style.display='none';
     isFlipped=false;
     document.getElementById('cardSideTag').textContent='ENGLISH';
+    document.getElementById('cardMain').style.display='block';
     document.getElementById('cardMain').textContent=item.en;
     document.getElementById('cardSub').textContent=item.ru;
     document.getElementById('cardSub').style.display='none';
     document.getElementById('tapHint').textContent='Нажми на карточку, чтобы перевернуть';
-  }else renderQuiz(item);
+  }else{
+    flashView.style.display='none';
+    quizView.style.display='block';
+    renderQuiz(item);
+  }
   if(state.speech&&state.speech.autoSpeak) speech.speak(item.en);
+}
+function handleEmptyStateAction(){
+  const dict=getActiveDict();
+  if(!dict) createNewDict();
+  else openDataModal();
 }
 function flipCard(){
   if(currentMode!=='flash'||!deck.length)return;
   isFlipped=!isFlipped;
   document.getElementById('cardSideTag').textContent=isFlipped?'ПЕРЕВОД':'ENGLISH';
-  document.getElementById('cardSub').style.display=isFlipped?'block':'none';
+  const main=document.getElementById('cardMain');
+  const sub=document.getElementById('cardSub');
+  if(isFlipped){ main.style.display='none'; sub.style.display='block'; }
+  else{ main.style.display='block'; sub.style.display='none'; }
 }
 function handleAnswer(isCorrect,e){
   if(!deck.length)return;
+  recordStudyDay();
   const item=deck[currentIndex];
   if(isCorrect){ state.hearts+=1; addKnown(item.en); spawnFloatingHeart(e); triggerCainReaction(true); }
   else triggerCainReaction(false);
@@ -520,6 +698,7 @@ function renderQuiz(correctItem){
   choices.forEach(function(choice){
     const btn=document.createElement('button'); btn.type='button'; btn.className='quiz-opt'; btn.textContent=choice.ru;
     btn.onclick=function(e){
+      recordStudyDay();
       box.querySelectorAll('.quiz-opt').forEach(function(b){b.disabled=true;});
       if(choice.en===correctItem.en){ btn.classList.add('correct'); state.hearts+=1; addKnown(correctItem.en); spawnFloatingHeart(e); triggerCainReaction(true); }
       else{ btn.classList.add('wrong'); triggerCainReaction(false); }
@@ -594,7 +773,13 @@ async function inspectWord(word){
 }
 function addPopupWord(){
   if(!selectedPopupWord||!selectedPopupWord.en)return;
-  const dict=getActiveDict();
+  let dict=getActiveDict();
+  if(!dict){
+    const name=prompt('Создать словарь для нового слова. Название:','Мой словарь');
+    if(!name||!name.trim()) return;
+    dict=createDefaultDictionary(name.trim(),[]);
+    state.dictionaries.push(dict); state.activeDictId=dict.id;
+  }
   if(!dict.words.some(function(v){return v.en.toLowerCase()===selectedPopupWord.en;})){
     dict.words.push({en:selectedPopupWord.en,ru:selectedPopupWord.ru||'перевод'});
     saveState(); buildBlockSelector(); changeBlock();
@@ -616,6 +801,13 @@ function openDataModal(){
 }
 function renderDictList(){
   const box=document.getElementById('dictList'); if(!box)return; box.innerHTML='';
+  if(!state.dictionaries.length){
+    const empty=document.createElement('div');
+    empty.style.cssText='font-size:13px;color:var(--muted);padding:6px 0';
+    empty.textContent='Словарей пока нет. Нажми «+ Новый словарь», чтобы начать.';
+    box.appendChild(empty);
+    return;
+  }
   state.dictionaries.forEach(function(d){
     const isActive=d.id===state.activeDictId;
     const item=document.createElement('div'); item.className='dict-item'+(isActive?' active':'');
@@ -625,26 +817,26 @@ function renderDictList(){
     const actions=document.createElement('div'); actions.className='dict-item-actions';
     if(!isActive){ const sw=document.createElement('button'); sw.type='button'; sw.className='icon-btn'; sw.textContent='Переключить'; sw.onclick=function(){switchDict(d.id);}; actions.appendChild(sw); }
     const rn=document.createElement('button'); rn.type='button'; rn.className='icon-btn'; rn.textContent='✏️ Переименовать'; rn.onclick=function(){renameDict(d.id);}; actions.appendChild(rn);
-    if(state.dictionaries.length>1){ const dl=document.createElement('button'); dl.type='button'; dl.className='icon-btn'; dl.textContent='🗑 Удалить'; dl.onclick=function(){deleteDict(d.id);}; actions.appendChild(dl); }
+    const dl=document.createElement('button'); dl.type='button'; dl.className='icon-btn'; dl.textContent='🗑 Удалить'; dl.onclick=function(){deleteDict(d.id);}; actions.appendChild(dl);
     item.appendChild(actions); box.appendChild(item);
   });
 }
 function switchDict(id){ state.activeDictId=id; saveState(); renderDictList(); buildBlockSelector(); changeBlock(); }
 function createNewDict(){
-  const name=prompt('Название нового словаря:','Новый словарь'); if(!name||!name.trim())return;
+  const name=prompt('Название нового словаря:','Мой словарь'); if(!name||!name.trim())return;
   const nd=createDefaultDictionary(name.trim(),[]); state.dictionaries.push(nd); state.activeDictId=nd.id;
   saveState(); renderDictList(); buildBlockSelector(); changeBlock();
+  closeModal('dataModal');
 }
 function renameDict(id){
   const d=state.dictionaries.find(function(x){return x.id===id;}); if(!d)return;
   const nn=prompt('Новое имя словаря:',d.name); if(nn&&nn.trim()){ d.name=nn.trim(); saveState(); renderDictList(); }
 }
 function deleteDict(id){
-  if(state.dictionaries.length<=1)return alert('Нельзя удалить последний словарь.');
   const d=state.dictionaries.find(function(x){return x.id===id;}); if(!d)return;
   if(!confirm('Удалить словарь «'+d.name+'» ('+d.words.length+' слов)?'))return;
   state.dictionaries=state.dictionaries.filter(function(x){return x.id!==id;});
-  if(state.activeDictId===id) state.activeDictId=state.dictionaries[0].id;
+  if(state.activeDictId===id) state.activeDictId=state.dictionaries.length?state.dictionaries[0].id:null;
   saveState(); renderDictList(); buildBlockSelector(); changeBlock();
 }
 
@@ -669,10 +861,17 @@ function handleFileImport(event){
   reader.onload=function(e){
     const parsed=parseLines(e.target.result);
     if(parsed.length>0){
-      const dict=getActiveDict();
-      const replace=confirm('Найдено '+parsed.length+' слов.\n\nOK — заменить содержимое словаря «'+dict.name+'»\nОтмена — добавить к существующим');
-      if(replace){ dict.words=parsed; dict.known=[]; }
-      else parsed.forEach(function(item){ if(!dict.words.some(function(w){return w.en.toLowerCase()===item.en.toLowerCase();})) dict.words.push(item); });
+      let dict=getActiveDict();
+      if(!dict){
+        const baseName=file.name.replace(/\.[^.]+$/,'')||'Импортированный словарь';
+        dict=createDefaultDictionary(baseName,[]);
+        state.dictionaries.push(dict); state.activeDictId=dict.id;
+        dict.words=parsed; dict.known=[];
+      }else{
+        const replace=confirm('Найдено '+parsed.length+' слов.\n\nOK — заменить содержимое словаря «'+dict.name+'»\nОтмена — добавить к существующим');
+        if(replace){ dict.words=parsed; dict.known=[]; }
+        else parsed.forEach(function(item){ if(!dict.words.some(function(w){return w.en.toLowerCase()===item.en.toLowerCase();})) dict.words.push(item); });
+      }
       saveState(); buildBlockSelector(); changeBlock(); renderDictList(); alert('Готово!'); closeModal('dataModal');
     }else alert('Не удалось распознать слова. Проверьте формат: слово;перевод');
     event.target.value='';
@@ -682,19 +881,28 @@ function handleFileImport(event){
 function importFromText(){
   const raw=document.getElementById('pasteArea').value; const parsed=parseLines(raw);
   if(!parsed.length)return alert('Введите хотя бы одну строку вида: word - перевод');
-  const dict=getActiveDict(); let addedCount=0;
+  let dict=getActiveDict();
+  if(!dict){
+    const name=prompt('Создать словарь для этих слов. Название:','Мой словарь');
+    if(!name||!name.trim())return;
+    dict=createDefaultDictionary(name.trim(),[]);
+    state.dictionaries.push(dict); state.activeDictId=dict.id;
+  }
+  let addedCount=0;
   parsed.forEach(function(item){ if(!dict.words.some(function(v){return v.en.toLowerCase()===item.en.toLowerCase();})){ dict.words.push(item); addedCount++; } });
   document.getElementById('pasteArea').value=''; saveState(); buildBlockSelector(); changeBlock(); renderDictList();
   alert('Добавлено слов: '+addedCount);
 }
 function exportCurrentCSV(){
   const dict=getActiveDict();
+  if(!dict) return alert('Нет активного словаря.');
   const csv='\uFEFF'+dict.words.map(function(w){return w.en+';'+w.ru;}).join('\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=dict.name+'.csv'; a.click(); URL.revokeObjectURL(url);
 }
 function resetProgress(){
   const dict=getActiveDict();
+  if(!dict) return alert('Нет активного словаря.');
   if(confirm('Сбросить прогресс словаря «'+dict.name+'» ('+dict.known.length+' выучено) и все сердца?')){
     dict.known=[]; state.hearts=0; saveState(); renderCurrent(); renderDictList();
   }
@@ -703,11 +911,16 @@ function resetProgress(){
 // ---------- Запуск ----------
 try{ speech.init(); }catch(e){}
 loadState();
+evaluateStreak();
 buildBlockSelector();
 changeBlock();
 updateHeaderUI();
 setCainImage('idle');
 setChatAvatar();
+
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) evaluateStreak();
+});
 </script>
 </body>
 </html>
