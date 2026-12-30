@@ -606,7 +606,7 @@ function renderQuiz(correctItem){
   });
 }
 
-// ---------- Чат и ИИ (без ключа через Pollinations, с опциональным Gemini) ----------
+// ---------- Чат и ИИ (исправлено) ----------
 function getCainStage(){
   if(!state||state.hearts<25) return {name:'Cold',status:'Cold (0–24 ❤️)',desc:'Cold, sarcastic, demanding, short cutting lines.'};
   if(state.hearts<60) return {name:'Restrained interest',status:'Warmer (25–59 ❤️)',desc:'Less hostile, notices effort, dry praise, still guarded and teasing.'};
@@ -652,10 +652,15 @@ async function callCainAI(userText){
       }
     }catch(e){ console.warn('Gemini fail',e); }
   }
-  const messages=[{role:'system',content:buildCainSystemPrompt()}].concat(merged.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})));
+
   const res=await fetch('https://text.pollinations.ai/openai',{
     method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'openai',messages:messages,referrer:'cain-vocab-trainer',private:true})
+    body:JSON.stringify({
+      model:'openai',
+      messages:[{role:'system',content:buildCainSystemPrompt()}].concat(merged.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text}))),
+      referrer:'cain-vocab-trainer',
+      private:true
+    })
   });
   if(!res.ok) throw new Error('Pollinations HTTP '+res.status);
   const d=await res.json(), out=clean(d?.choices?.[0]?.message?.content);
