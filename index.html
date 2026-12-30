@@ -8,17 +8,18 @@
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Cain Vocab Trainer v3.4</title>
+<title>Cain Vocab Trainer v3.6</title>
 <style>
 :root{
   --bg:#0d0e12; --card:#161821; --card-border:#2b2330; --text:#eceef4; --muted:#8b92a8;
   --accent:#7a1024; --accent-top:#9c203b; --accent-bottom:#5e0c1c; --accent-border:#b52b49;
   --chat-user:#d92638; --gold:#d4af37; --success:#2ea043;
-  --neon-pink:#ff3fa4; --neon-cyan:#39c6ff;
+  --neon-pink:#ff6fc0; --neon-pink-dark:#c22680; --neon-pink-border:#ff9ad6;
+  --neon-cyan:#39c6ff; --neon-cyan-dark:#1b7fb8; --neon-cyan-border:#6fdcff;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
-body[data-branch="kaiden"]{background:radial-gradient(circle at 50% 0%, #241035 0%, #0d0e12 70%)}
+body[data-branch="kaiden"]{background:radial-gradient(circle at 50% 0%, #241035 0%, #0d0e12 70%);color:#fff}
 header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#12141c;border-bottom:1px solid var(--card-border);position:sticky;top:0;z-index:20;gap:6px}
 body[data-branch="kaiden"] header{background:#160d1e;border-bottom-color:rgba(255,63,164,.35)}
 .cain-trigger{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative;min-width:0}
@@ -42,8 +43,8 @@ body[data-branch="kaiden"] .cain-bubble{background:rgba(255,63,164,.2);border-co
 body[data-branch="kaiden"] .hearts-badge{background:rgba(255,63,164,.18);border-color:var(--neon-pink);color:#fff;box-shadow:0 0 12px rgba(255,63,164,.45)}
 .icon-btn{background:linear-gradient(180deg,#4a1422,#331019);border:1px solid #782034;color:#f7e4e8;padding:7px 10px;border-radius:10px;font-size:13px;cursor:pointer;transition:background .15s,transform .1s}
 .icon-btn:active{background:#63182b;transform:scale(.96)}
-body[data-branch="kaiden"] .icon-btn{background:linear-gradient(180deg,#7a1b52,#4a1035);border-color:var(--neon-pink);color:#fff;box-shadow:0 0 10px rgba(255,63,164,.35)}
-body[data-branch="kaiden"] .icon-btn:active{background:#a8256f}
+body[data-branch="kaiden"] .icon-btn{background:linear-gradient(180deg,var(--neon-pink),var(--neon-pink-dark));border-color:var(--neon-pink-border);color:#fff;box-shadow:0 0 10px rgba(255,111,192,.4)}
+body[data-branch="kaiden"] .icon-btn:active{background:#e04aa0}
 .float-heart{position:fixed;font-size:26px;pointer-events:none;z-index:100;animation:floatUp .85s ease-out forwards}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(.7)}50%{opacity:1;transform:translateY(-45px) scale(1.25)}100%{opacity:0;transform:translateY(-90px) scale(.9)}}
 .streak-badge{background:rgba(120,120,130,.12);border:1px solid rgba(120,120,130,.3);color:#8b92a8;padding:5px 9px;border-radius:20px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer;transition:background .3s,border-color .3s,color .3s,box-shadow .3s}
@@ -65,21 +66,21 @@ body[data-branch="kaiden"] .streak-badge{border-color:rgba(57,198,255,.35)}
 .mode-tabs{display:flex;gap:6px}
 .mode-btn.active{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));border-color:var(--accent-border);color:#fff;font-weight:600;box-shadow:0 2px 12px rgba(122,16,36,.5)}
 body[data-branch="kaiden"] .mode-btn{background:rgba(57,198,255,.08);border-color:rgba(57,198,255,.35);color:#cfefff}
-body[data-branch="kaiden"] .mode-btn.active{background:linear-gradient(180deg,#ff3fa4,#b51e73);border-color:var(--neon-pink);color:#fff;box-shadow:0 0 16px rgba(255,63,164,.6)}
+body[data-branch="kaiden"] .mode-btn.active{background:linear-gradient(180deg,var(--neon-pink),var(--neon-pink-dark));border-color:var(--neon-pink-border);color:#fff;box-shadow:0 0 14px rgba(255,111,192,.55)}
 main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:520px;width:100%;margin:0 auto}
 .progress-bar-wrap{width:100%;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
 body[data-branch="kaiden"] .progress-bar-wrap{color:#9fdfff}
 .progress-track{flex:1;height:6px;background:#24131a;border-radius:4px;overflow:hidden}
 body[data-branch="kaiden"] .progress-track{background:rgba(57,198,255,.15)}
 .progress-fill{height:100%;background:linear-gradient(90deg,#5e0c1c,#9c203b);width:0%;transition:width .25s}
-body[data-branch="kaiden"] .progress-fill{background:linear-gradient(90deg,#ff3fa4,#39c6ff)}
+body[data-branch="kaiden"] .progress-fill{background:linear-gradient(90deg,var(--neon-cyan),var(--neon-pink))}
 .flashcard{width:100%;min-height:240px;background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.4);position:relative}
 body[data-branch="kaiden"] .flashcard{background:rgba(20,12,30,.82);border-color:rgba(57,198,255,.55);box-shadow:0 0 22px rgba(57,198,255,.22), inset 0 0 18px rgba(255,63,164,.08);color:#fff}
 .flashcard:active{transform:scale(.985)}
 .card-tag{position:absolute;top:14px;left:16px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
 body[data-branch="kaiden"] .card-tag{color:#7fd8ff}
 .speak-btn{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#4a1422,#331019);border:1px solid #782034;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5}
-body[data-branch="kaiden"] .speak-btn{background:linear-gradient(180deg,#ff3fa4,#b51e73);border-color:var(--neon-pink);box-shadow:0 0 12px rgba(255,63,164,.55)}
+body[data-branch="kaiden"] .speak-btn{background:linear-gradient(180deg,var(--neon-cyan),var(--neon-cyan-dark));border-color:var(--neon-cyan-border);box-shadow:0 0 12px rgba(57,198,255,.55)}
 .speak-btn:active{background:var(--accent);transform:scale(.92)}
 .word-main{font-size:28px;font-weight:700;margin-bottom:10px;line-height:1.25;color:#fff}
 .word-sub{font-size:22px;color:#b8c0d4;margin-top:8px;font-weight:600;line-height:1.35}
@@ -90,8 +91,8 @@ body[data-branch="kaiden"] .tap-hint{color:#7fd8ff}
 .btn-repeat,.btn-know{padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer}
 .btn-repeat{background:linear-gradient(180deg,#4a1422,#331019);color:#f7e4e8;border:1px solid #782034}
 .btn-know{background:linear-gradient(180deg,var(--accent-top),var(--accent-bottom));color:#fff;border:1px solid var(--accent-border);box-shadow:0 4px 16px rgba(122,16,36,.5)}
-body[data-branch="kaiden"] .btn-repeat{background:rgba(57,198,255,.12);border:1px solid var(--neon-cyan);color:#e8f8ff}
-body[data-branch="kaiden"] .btn-know{background:linear-gradient(180deg,#ff3fa4,#b51e73);border:1px solid var(--neon-pink);box-shadow:0 0 18px rgba(255,63,164,.55);color:#fff}
+body[data-branch="kaiden"] .btn-repeat{background:linear-gradient(180deg,var(--neon-cyan),var(--neon-cyan-dark));border:1px solid var(--neon-cyan-border);color:#fff;box-shadow:0 0 16px rgba(57,198,255,.55)}
+body[data-branch="kaiden"] .btn-know{background:linear-gradient(180deg,var(--neon-pink),var(--neon-pink-dark));border:1px solid var(--neon-pink-border);color:#fff;box-shadow:0 0 16px rgba(255,111,192,.6)}
 .btn-know.already{background:linear-gradient(180deg,#3a2a2f,#2a1e22);border-color:#5a434a;color:#c9b8be;box-shadow:none}
 body[data-branch="kaiden"] .btn-know.already{background:rgba(57,198,255,.12);border-color:var(--neon-cyan);color:#cfefff;box-shadow:none}
 .quiz-options{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:16px}
@@ -115,7 +116,7 @@ body[data-branch="kaiden"] .data-card{background:rgba(20,12,30,.85);border-color
 body[data-branch="kaiden"] .data-card p{color:#9fdfff}
 .full-btn{width:100%;padding:11px;border-radius:10px;border:1px solid #782034;background:linear-gradient(180deg,#4a1422,#331019);color:#fff;font-size:14px;cursor:pointer;margin-top:6px}
 .full-btn:active{background:#63182b}
-body[data-branch="kaiden"] .full-btn{background:linear-gradient(180deg,#ff3fa4,#b51e73);border-color:var(--neon-pink);box-shadow:0 0 12px rgba(255,63,164,.45)}
+body[data-branch="kaiden"] .full-btn{background:linear-gradient(180deg,var(--neon-pink),var(--neon-pink-dark));border-color:var(--neon-pink-border);box-shadow:0 0 12px rgba(255,111,192,.45)}
 textarea{width:100%;background:#1c0d13;border:1px solid #6e1d30;color:#fff;border-radius:10px;padding:10px;font-size:13px;margin-bottom:8px;font-family:inherit;height:90px}
 body[data-branch="kaiden"] textarea{background:rgba(20,12,30,.85);border-color:rgba(57,198,255,.45)}
 input[type="range"]{width:100%;accent-color:var(--accent-border)}
@@ -136,7 +137,7 @@ body[data-branch="kaiden"] .dict-word-row{background:rgba(20,12,30,.85);border-c
 .dict-word-row strong{color:#fff}
 .dict-word-actions{display:flex;align-items:center;gap:6px}
 .dict-word-known{color:#2ea043;font-weight:700}
-body[data-branch="kaiden"] .dict-word-known{color:#39c6ff}
+body[data-branch="kaiden"] .dict-word-known{color:var(--neon-cyan)}
 .voice-toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer}
 .voice-toggle input{width:18px;height:18px;accent-color:var(--accent-border)}
 #streakModal{align-items:center;justify-content:center;padding:16px;background:rgba(8,9,13,.82)}
@@ -187,7 +188,7 @@ body[data-branch="kaiden"] .cain-chat-btn-icon{background:rgba(255,63,164,.16);b
 .cain-msg.cain{align-self:flex-start;background:#181b26;border:1px solid #2a3042;color:#eceef4;border-bottom-left-radius:4px}
 body[data-branch="kaiden"] .cain-msg.cain{background:rgba(20,12,30,.88);border-color:var(--neon-cyan);color:#fff;box-shadow:0 0 12px rgba(57,198,255,.28)}
 .cain-msg.user{align-self:flex-end;background:var(--chat-user,#d92638);color:#fff;border-bottom-right-radius:4px}
-body[data-branch="kaiden"] .cain-msg.user{background:linear-gradient(180deg,#ff3fa4,#b51e73);box-shadow:0 0 12px rgba(255,63,164,.5)}
+body[data-branch="kaiden"] .cain-msg.user{background:linear-gradient(180deg,var(--neon-pink),var(--neon-pink-dark));box-shadow:0 0 12px rgba(255,111,192,.5)}
 .cain-rp-action{font-style:italic;color:#9ba5c4}
 body[data-branch="kaiden"] .cain-rp-action{color:#9fdfff}
 .cain-typing{align-self:flex-start;font-size:12.5px;color:#8b92a8;font-style:italic;padding:4px 16px;display:none}
@@ -197,7 +198,7 @@ body[data-branch="kaiden"] .cain-chat-input-box{background:#160d1e;border-top-co
 .cain-chat-input-box input{flex:1;background:#1a1d29;border:1px solid #30364a;color:#fff;padding:11px 14px;border-radius:14px;font-size:14.5px;outline:none}
 body[data-branch="kaiden"] .cain-chat-input-box input{background:rgba(20,12,30,.85);border-color:var(--neon-cyan)}
 .cain-chat-send{background:var(--chat-user,#d92638);color:#fff;border:none;padding:0 18px;border-radius:14px;font-weight:600;cursor:pointer}
-body[data-branch="kaiden"] .cain-chat-send{background:linear-gradient(180deg,#ff3fa4,#b51e73);box-shadow:0 0 14px rgba(255,63,164,.55)}
+body[data-branch="kaiden"] .cain-chat-send{background:linear-gradient(180deg,var(--neon-pink),var(--neon-pink-dark));box-shadow:0 0 14px rgba(255,111,192,.55)}
 .cain-chat-send:disabled{opacity:.5}
 
 /* --- BRANCH PICKER --- */
@@ -205,7 +206,7 @@ body[data-branch="kaiden"] .cain-chat-send{background:linear-gradient(180deg,#ff
 .branch-item:active{transform:scale(.99)}
 .branch-item.active{border-color:var(--accent-border);box-shadow:0 0 12px rgba(122,16,36,.35)}
 body[data-branch="kaiden"] .branch-item{background:rgba(20,12,30,.85);border-color:rgba(57,198,255,.45)}
-body[data-branch="kaiden"] .branch-item.active{border-color:var(--neon-pink);box-shadow:0 0 16px rgba(255,63,164,.55)}
+body[data-branch="kaiden"] .branch-item.active{border-color:var(--neon-pink);box-shadow:0 0 16px rgba(255,111,192,.55)}
 .branch-avatar{width:56px;height:56px;border-radius:50%;background:#1a2330;border:2px solid #3a3f54;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#eceef4}
 .branch-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .branch-avatar.noimg::before{content:attr(data-letter)}
@@ -288,7 +289,6 @@ body[data-branch="kaiden"] .branch-desc{color:#9fdfff}
       <div class="cain-chat-sub" id="cainChatBond">Cold & Sarcastic</div>
     </div>
     <div class="cain-chat-actions">
-      <button class="cain-chat-btn-icon" onclick="openBranchPicker()" title="Поменять ветку">🔀</button>
       <button class="cain-chat-btn-icon" onclick="resetCainChat()" title="Новый диалог">↺</button>
       <button class="cain-chat-btn-icon" onclick="closeCainChat()">✕</button>
     </div>
@@ -314,7 +314,7 @@ body[data-branch="kaiden"] .branch-desc{color:#9fdfff}
 
 <div class="modal" id="dataModal">
   <div class="modal-header">
-    <div>📚 Словари и данные <span style="font-size:10px;opacity:.7">v3.4</span></div>
+    <div>📚 Словари и данные <span style="font-size:10px;opacity:.7">v3.6</span></div>
     <button class="icon-btn" type="button" onclick="closeModal('dataModal')">Закрыть ✕</button>
   </div>
   <div class="modal-body">
@@ -440,7 +440,7 @@ const BRANCHES = {
     short: 'Kaiden',
     title: "Kaiden • Morvaine",
     desc: 'Байкер в шлеме. Дерзкий, загадочный, неоновый.',
-    greet: "*He pulls off one glove with his teeth and leans against his bike, helmet hiding his expression.* Сколько катаюсь, со мной так ещё не знакомились. So — show me what you've got.",
+    greet: "*He pulls off one glove with his teeth and leans against his bike, helmet hiding his expression.* I've been riding for a while, and nobody like you has crossed my path yet. So — show me what you've got.",
     resetGreet: "*He kills the engine, the neon glow sliding off his visor.* Starting over? Bold. Go on then — try to keep up.",
     files: {
       idle: ['./kaiden_idle.jpg.jpg','./kaiden_idle.jpg','./kaiden_idle.png','./kaiden_idle.jpeg','./kaiden_idle.webp'],
@@ -451,7 +451,7 @@ const BRANCHES = {
       started: ['./kaiden_light.jpg.jpg','./kaiden_light.jpg','./kaiden_light.png','./kaiden_light.jpeg','./kaiden_light.webp'],
       broken: ['./kaiden_blow.jpg.jpg','./kaiden_blow.jpg','./kaiden_blow.png','./kaiden_blow.jpeg','./kaiden_blow.webp']
     },
-    theme: { accent:'#ff3fa4', top:'#ff3fa4', bottom:'#b51e73', border:'#39c6ff', chat:'#ff3fa4' },
+    theme: { accent:'#ff6fc0', top:'#ff6fc0', bottom:'#c22680', border:'#6fdcff', chat:'#ff6fc0' },
     persona: `You are Kaiden Morvaine — a dangerous, charismatic biker in a black helmet and tight black shirt, always near his motorcycle at sunset with neon-pink light on the horizon. You are teasing, fearless, dryly funny, and a little possessive once you warm up; you speak in short, confident lines.`,
     replies: {
       cold: [
@@ -750,7 +750,7 @@ function loadState(){
   }
   const d={id:makeId(),name:'Основной',words:[],known:[],heartWords:[]};
   state={
-    version:6,
+    version:8,
     dictionaries:[d],
     activeDictId:d.id,
     speech:{autoSpeak:false,rate:1.0},
@@ -964,7 +964,7 @@ function getCainSystemPrompt(){
   return b.persona + `
 
 Roleplay like Character.AI:
-1. Reply ONLY in natural, expressive English (even if the user writes in Russian, answer in English and tease them to practice).
+1. Reply ONLY in English. Never use Russian or Cyrillic — not a single Russian word, even if the user writes in Russian. If the user writes in Russian, answer in English anyway and lightly tease them to practice English.
 2. Always include brief, vivid actions and emotions in *asterisks* mixed with spoken lines (2 to 4 sentences).
 3. ${mood}
 4. ${vocabHint}
@@ -1002,6 +1002,7 @@ async function sendCainMessage(){
   }finally{
     typing.style.display='none'; btn.disabled=false;
   }
+  reply = reply.replace(/[а-яё]+/gi,'').replace(/\s{2,}/g,' ').trim();
   msgs.push({ role:'assistant', content:reply });
   saveCainChat(); renderCainChat();
 }
