@@ -223,7 +223,10 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
   </div>
   <div class="cain-translate-bar" id="cainTranslateBar">
     <span id="cainTranslateText"></span>
-    <button style="background:none;border:none;color:#8b92a8;cursor:pointer;" onclick="document.getElementById('cainTranslateBar').style.display='none'">✕</button>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="icon-btn" type="button" id="cainAddWordBtn" onclick="addCainWordToDict()" style="padding:4px 8px;font-size:12px;">+ В словарь</button>
+      <button style="background:none;border:none;color:#8b92a8;cursor:pointer;" onclick="document.getElementById('cainTranslateBar').style.display='none'">✕</button>
+    </div>
   </div>
   <div class="cain-chat-messages" id="cainChatMessages"></div>
   <div class="cain-typing" id="cainTyping">Cain is typing...</div>
@@ -607,36 +610,102 @@ function renderCainChat(){
   });
   box.scrollTop=box.scrollHeight;
 }
-function appendCainWords(container,text){
-  text.split(/(\s+)/).forEach(tok=>{
-    const clean=tok.replace(/[^a-zA-Z'-]/g,'');
-    if(clean.length>1){
-      const w=document.createElement('span'); w.className='cain-word-tap'; w.textContent=tok;
-      w.onclick=()=>translateCainWord(clean); container.appendChild(w);
-    } else container.appendChild(document.createTextNode(tok));
-  });
+
+const PHRASAL_PARTICLES = ['up','down','out','in','on','off','away','back','over','through','around','about','after','for','with','to','at','by'];
+let currentCainWord = null;
+
+function appendCainWords(container, text) {
+  const parts = text.split(/(\s+)/);
+  for (let i = 0; i < parts.length; i++) {
+    const tok = parts[i];
+    const clean = tok.replace(/[^a-zA-Z'-]/g, '');
+    if (clean.length > 1) {
+      let phrase = clean;
+      const nextRaw = parts[i + 2] || '';
+      const nextClean = nextRaw.replace(/[^a-zA-Z'-]/g, '').toLowerCase();
+      if (PHRASAL_PARTICLES.includes(nextClean)) {
+        phrase = clean + ' ' + nextRaw.replace(/[^a-zA-Z'-]/g, '');
+      }
+      const w = document.createElement('span');
+      w.className = 'cain-word-tap';
+      w.textContent = tok;
+      w.onclick = () => translateCainWord(phrase.toLowerCase());
+      container.appendChild(w);
+    } else {
+      container.appendChild(document.createTextNode(tok));
+    }
+  }
 }
 
 async function translateCainWord(word){
-  const bar=document.getElementById('cainTranslateBar'), txt=document.getElementById('cainTranslateText');
-  bar.style.display='flex'; txt.innerHTML=`<b>${word}</b> — ищу переводы...`;
-  let variants=[];
-  try{
-    const res=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(word)+'&langpair=en|ru');
-    const data=await res.json(); const main=data?.responseData?.translatedText;
-    if(main && !/NO QUERY|INVALID/i.test(main)) variants.push(main.toLowerCase());
-  }catch{}
-  try{
-    const res=await fetch('https://api.datamuse.com/words?ml='+encodeURIComponent(word)+'&max=5');
-    const data=await res.json();
-    data.forEach(item=>{ if(item.word && item.word.toLowerCase()!==word.toLowerCase()) variants.push(item.word.toLowerCase()); });
-  }catch{}
-  variants=[...new Set(variants.filter(Boolean))];
-  if(variants.length){
-    txt.innerHTML=`<b>${word}</b> — `+variants.slice(0,5).map(v=>`<span style="color:#ffccd5">${v}</span>`).join(' · ');
+  const bar = document.getElementById('cainTranslateBar');
+  const txt = document.getElementById('cainTranslateText');
+  bar.style.display = 'flex';
+  currentCainWord = { en: word.toLowerCase(), ru: '' };
+  txt.innerHTML = `<b>${word}</b> — ищу перевод...`;
+
+  let ruVariants = [];
+  try {
+    const res = await fetch(
+      'https://api.mymemory.translated.net/get?q=' +
+      encodeURIComponent(word) + '&langpair=en|ru'
+    );
+    const data = await res.json();
+
+    if (data?.responseData?.translatedText) {
+      const main = data.responseData.translatedText.toLowerCase().trim();
+      if (main && !/NO QUERY|INVALID|MYMEMORY WARNING/i.test(main) && /[а-яё]/i.test(main)) {
+        ruVariants.push(main);
+      }
+    }
+    if (Array.isArray(data?.matches)) {
+      data.matches.forEach(m => {
+        const tr = (m.translation || '').toLowerCase().trim();
+        if (tr && /[а-яё]/i.test(tr) && !ruVariants.includes(tr)) {
+          ruVariants.push(tr);
+        }
+      });
+    }
+  } catch {}
+
+  ruVariants = [...new Set(ruVariants)].slice(0, 5);
+
+  if (ruVariants.length) {
+    currentCainWord.ru = ruVariants[0];
+    txt.innerHTML = `<b>${word}</b> — ` +
+      ruVariants.map(v => `<span style="color:#ffccd5">${v}</span>`).join(' · ');
   } else {
-    txt.innerHTML=`<b>${word}</b> — перевод не найден`;
+    txt.innerHTML = `<b>${word}</b> — перевод не найден`;
   }
+}
+
+function addCainWordToDict(){
+  if(!currentCainWord || !currentCainWord.en) return;
+
+  let dict = getActiveDict();
+  if(!dict){
+    const name = prompt('Создать словарь. Название:', 'Мой словарь');
+    if(!name || !name.trim()) return;
+    dict = createDefaultDictionary(name.trim(), []);
+    state.dictionaries.push(dict);
+    state.activeDictId = dict.id;
+  }
+
+  const exists = dict.words.some(v => v.en.toLowerCase() === currentCainWord.en);
+  if(exists){
+    alert('Это слово уже есть в словаре.');
+    return;
+  }
+
+  dict.words.push({
+    en: currentCainWord.en,
+    ru: currentCainWord.ru || '—'
+  });
+
+  saveState();
+  changeBlock();
+  renderDictList();
+  alert('Слово «' + currentCainWord.en + '» добавлено в словарь.');
 }
 
 function getCainSystemPrompt(){
@@ -657,6 +726,7 @@ Roleplay like Character.AI:
 2. Always include brief, vivid actions and emotions in *asterisks* (e.g., *tilts his head, white feathers shifting slightly*) mixed with spoken lines (2 to 4 sentences).
 3. ${mood}
 4. ${vocabHint}
+5. Use natural English phrasal verbs in your replies (e.g. give up, look after, run out of, come across, put up with, figure out). Do not explain them — just use them naturally.
 Never break character or mention being an AI.`;
 }
 
