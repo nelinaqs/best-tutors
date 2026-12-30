@@ -75,6 +75,7 @@ main{flex:1;padding:12px 16px 24px;display:flex;flex-direction:column;align-item
 .quiz-opt:disabled{cursor:default}
 .modal{display:none;position:fixed;inset:0;background:rgba(8,9,13,.95);z-index:50;flex-direction:column}
 .modal.open{display:flex}
+#dictWordsModal{z-index:60}
 .modal-header{padding:12px 16px;background:#13151e;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .modal-body{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .data-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px}
@@ -91,6 +92,11 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
 .dict-item-badge{font-size:10px;color:#ff8da0;border:1px solid var(--accent-border);border-radius:6px;padding:1px 6px;margin-left:6px}
 .dict-item-stats{font-size:11px;color:var(--muted)}
 .dict-item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.dict-words-list{display:flex;flex-direction:column;gap:8px}
+.dict-word-row{background:#241118;border:1px solid #5e1727;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.dict-word-row strong{color:#fff}
+.dict-word-actions{display:flex;align-items:center;gap:6px}
+.dict-word-known{color:#2ea043;font-weight:700}
 .voice-toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer}
 .voice-toggle input{width:18px;height:18px;accent-color:var(--accent-border)}
 #streakModal{align-items:center;justify-content:center;padding:16px;background:rgba(8,9,13,.82)}
@@ -162,7 +168,10 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
     <button class="mode-btn active" type="button" id="tabFlash" onclick="setMode('flash')">Карточки</button>
     <button class="mode-btn" type="button" id="tabQuiz" onclick="setMode('quiz')">Тест</button>
   </div>
-  <button class="icon-btn" type="button" onclick="shuffleDeck()" title="Перемешать">🔀</button>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="icon-btn" type="button" onclick="openActiveDictWordsView()" title="Посмотреть слова в текущем словаре">📖 Слова (<span id="activeWordsCount">0</span>)</button>
+    <button class="icon-btn" type="button" onclick="shuffleDeck()" title="Перемешать">🔀</button>
+  </div>
 </div>
 
 <main>
@@ -260,6 +269,19 @@ input[type="range"]{width:100%;accent-color:var(--accent-border)}
       <p>Сбросит прогресс <strong>текущего</strong> словаря и все сердца Каина.</p>
       <button class="full-btn" type="button" onclick="resetProgress()">Сбросить прогресс и сердца</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="dictWordsModal">
+  <div class="modal-header">
+    <div>
+      <div id="dictWordsTitle" style="font-weight:700;font-size:16px">Словарь</div>
+      <div id="dictWordsStats" class="dict-item-stats"></div>
+    </div>
+    <button class="icon-btn" type="button" onclick="closeModal('dictWordsModal')">Закрыть ✕</button>
+  </div>
+  <div class="modal-body">
+    <div id="dictWordsList" class="dict-words-list"></div>
   </div>
 </div>
 
@@ -421,9 +443,9 @@ function saveState(){if(!state)return;try{localStorage.setItem(STORAGE_KEY,JSON.
 function updateHeaderUI(){
   if(!state)return;
   document.getElementById('heartsCount').textContent=state.hearts||0;
-  const dict=getActiveDict(), k=document.getElementById('knownCountText'), ex=document.getElementById('exportDictName');
-  if(dict){ k.textContent='Выучено: '+dict.known.length; ex.textContent=dict.name; }
-  else { k.textContent='Выучено: 0'; ex.textContent='—'; }
+  const dict=getActiveDict(), k=document.getElementById('knownCountText'), ex=document.getElementById('exportDictName'), awc=document.getElementById('activeWordsCount');
+  if(dict){ k.textContent='Выучено: '+dict.known.length; ex.textContent=dict.name; if(awc) awc.textContent=dict.words.length; }
+  else { k.textContent='Выучено: 0'; ex.textContent='—'; if(awc) awc.textContent='0'; }
   const label=document.getElementById('affinityLabel');
   if(label){ if(state.hearts<25)label.textContent='Холоден'; else if(state.hearts<60)label.textContent='Сдержанный интерес'; else if(state.hearts<100)label.textContent='Доверие и тепло'; else label.textContent='Одержимость'; }
   updateStreakUI();
@@ -696,6 +718,53 @@ function resetCainChat(){
 
 function openDataModal(){ document.getElementById('dataModal').classList.add('open'); renderDictList(); const t=document.getElementById('autoSpeakToggle'), s=document.getElementById('rateSlider'), l=document.getElementById('rateLabel'); if(t)t.checked=!!(state.speech&&state.speech.autoSpeak); if(s)s.value=(state.speech&&state.speech.rate)||1.0; if(l)l.textContent=((state.speech&&state.speech.rate)||1.0).toFixed(1); speech.updateInfo(); }
 function closeModal(id){ const m=document.getElementById(id); if(m)m.classList.remove('open'); }
+
+function openDictWordsView(dictId){
+  const d = state.dictionaries.find(x=>x.id===dictId) || getActiveDict();
+  if(!d) return;
+  document.getElementById('dictWordsTitle').textContent = d.name;
+  document.getElementById('dictWordsStats').textContent = 'Всего слов: ' + d.words.length + ' · Выучено: ' + d.known.length;
+  const list = document.getElementById('dictWordsList');
+  list.innerHTML = '';
+  if(!d.words.length){
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">В этом словаре пока нет слов.</div>';
+  } else {
+    const knownSet = new Set((d.known||[]).map(wordKey));
+    d.words.forEach(w=>{
+      const row = document.createElement('div');
+      row.className = 'dict-word-row';
+      const left = document.createElement('div');
+      left.innerHTML = '<strong>' + escapeHtml(w.en) + '</strong> — ' + escapeHtml(w.ru);
+      const right = document.createElement('div');
+      right.className = 'dict-word-actions';
+      if(knownSet.has(wordKey(w.en))){
+        const ok = document.createElement('span');
+        ok.className = 'dict-word-known';
+        ok.textContent = '✓';
+        right.appendChild(ok);
+      }
+      const spk = document.createElement('button');
+      spk.type = 'button';
+      spk.className = 'icon-btn';
+      spk.style.padding = '4px 8px';
+      spk.style.fontSize = '12px';
+      spk.textContent = '🔊';
+      spk.onclick = () => speech.speak(w.en);
+      right.appendChild(spk);
+      row.appendChild(left);
+      row.appendChild(right);
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('dictWordsModal').classList.add('open');
+}
+
+function openActiveDictWordsView(){
+  const d = getActiveDict();
+  if(d) openDictWordsView(d.id);
+  else openDataModal();
+}
+
 function renderDictList(){
   const box=document.getElementById('dictList'); if(!box)return; box.innerHTML='';
   if(!state.dictionaries.length){ const e=document.createElement('div'); e.textContent='Словарей пока нет.'; box.appendChild(e); return; }
@@ -706,6 +775,7 @@ function renderDictList(){
     top.innerHTML='<div class="dict-item-name">'+escapeHtml(d.name)+(isActive?'<span class="dict-item-badge">активный</span>':'')+'</div><div class="dict-item-stats">'+d.words.length+' слов · '+d.known.length+' выучено · ❤️ '+hc+'/'+d.words.length+'</div>';
     item.appendChild(top);
     const actions=document.createElement('div'); actions.className='dict-item-actions';
+    const vw=document.createElement('button'); vw.type='button'; vw.className='icon-btn'; vw.textContent='📖 Слова ('+d.words.length+')'; vw.onclick=()=>openDictWordsView(d.id); actions.appendChild(vw);
     if(!isActive){ const sw=document.createElement('button'); sw.type='button'; sw.className='icon-btn'; sw.textContent='Переключить'; sw.onclick=()=>switchDict(d.id); actions.appendChild(sw); }
     const rn=document.createElement('button'); rn.type='button'; rn.className='icon-btn'; rn.textContent='✏️'; rn.onclick=()=>renameDict(d.id); actions.appendChild(rn);
     const dl=document.createElement('button'); dl.type='button'; dl.className='icon-btn'; dl.textContent='🗑'; dl.onclick=()=>deleteDict(d.id); actions.appendChild(dl);
