@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Cain Vocab Trainer v3.6</title>
+<title>Cain Vocab Trainer v3.7</title>
 <style>
 :root{
   --bg:#0d0e12; --card:#161821; --card-border:#2b2330; --text:#eceef4; --muted:#8b92a8;
@@ -314,7 +314,7 @@ body[data-branch="kaiden"] .branch-desc{color:#9fdfff}
 
 <div class="modal" id="dataModal">
   <div class="modal-header">
-    <div>📚 Словари и данные <span style="font-size:10px;opacity:.7">v3.6</span></div>
+    <div>📚 Словари и данные <span style="font-size:10px;opacity:.7">v3.7</span></div>
     <button class="icon-btn" type="button" onclick="closeModal('dataModal')">Закрыть ✕</button>
   </div>
   <div class="modal-body">
@@ -729,9 +729,20 @@ function loadState(){
         try{ legacy = JSON.parse(localStorage.getItem(LEGACY_CHAT_KEY)||'null'); }catch(e){}
         state.branchChats.cain = (Array.isArray(legacy)&&legacy.length) ? legacy : [{role:'assistant', content: BRANCHES.cain.greet}];
       }
+
       Object.keys(BRANCHES).forEach(id=>{
         if(!Array.isArray(state.branchChats[id]) || !state.branchChats[id].length){
           state.branchChats[id]=[{role:'assistant', content: BRANCHES[id].greet}];
+        } else {
+          state.branchChats[id].forEach(m=>{
+            if(m && typeof m.content === 'string'){
+              m.content = m.content.replace(/[а-яё]+/gi,'').replace(/\s{2,}/g,' ').trim();
+            }
+          });
+          state.branchChats[id] = state.branchChats[id].filter(m=>m && m.content);
+          if(!state.branchChats[id].length){
+            state.branchChats[id] = [{role:'assistant', content: BRANCHES[id].greet}];
+          }
         }
       });
 
@@ -750,7 +761,7 @@ function loadState(){
   }
   const d={id:makeId(),name:'Основной',words:[],known:[],heartWords:[]};
   state={
-    version:8,
+    version:9,
     dictionaries:[d],
     activeDictId:d.id,
     speech:{autoSpeak:false,rate:1.0},
@@ -783,7 +794,7 @@ function updateHeaderUI(){
   updateStreakUI();
 }
 
-/* ================= REACTIONS ================= */
+/* ================= REACTIONS (пузырёк оставляем, только английский) ================= */
 function tier(){
   const h=getHearts();
   return h<25?'cold':h<60?'warm':'devoted';
