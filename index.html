@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d12">
+<title>Cain's Requiem — Vocab Trainer</title>
+<style>
+  :root {
+    --bg: #0d0d12;
+    --card: #171722;
+    --card-border: #2a2a3d;
+    --text: #eaeaf2;
+    --muted: #8e8ea8;
+    --accent: #b81d38;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #12121a;
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    gap: 6px;
+  }
+  .hearts-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #ff4d6d;
+  }
+  .affection-badge {
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 10px;
+    background: rgba(184, 29, 56, 0.2);
+    border: 1px solid var(--accent);
+    color: #ff8fa3;
+    white-space: nowrap;
+  }
+  .nav-tabs { display: flex; gap: 5px; }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .cain-stage {
+    position: relative;
+    height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 60%, #1f1624 0%, #0d0d12 75%);
+    border-bottom: 1px solid var(--card-border);
+    overflow: hidden;
+  }
+  .cain-stage.angry-aura {
+    background: radial-gradient(circle at 50% 60%, #4a0815 0%, #0d0d12 75%);
+    animation: shake 0.3s ease-in-out;
+  }
+  .cain-stage.happy-aura {
+    background: radial-gradient(circle at 50% 60%, #3b1226 0%, #0d0d12 75%);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(7px); }
+    75% { transform: translateX(-5px); }
+  }
+  .cain-avatar { width: 150px; height: 150px; cursor: pointer; }
+  .wing-left { transform-origin: 95px 95px; animation: wingL 3.5s ease-in-out infinite; }
+  .wing-right { transform-origin: 105px 95px; animation: wingR 3.5s ease-in-out infinite; }
+  @keyframes wingL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+  @keyframes wingR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(4deg); } }
+  .emotion-popup {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(15, 15, 22, 0.94);
+    border: 1px solid var(--accent);
+    padding: 6px 11px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    opacity: 0;
+    transform: translateY(5px);
+    pointer-events: none;
+    transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+    max-width: 195px;
+    text-align: center;
+  }
+  .emotion-popup.show { opacity: 1; transform: translateY(0); }
+  main {
+    flex: 1;
+    padding: 14px;
+    max-width: 540px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen { display: none; flex-direction: column; gap: 12px; flex: 1; }
+  .screen.active { display: flex; }
+  .controls-row { display: flex; gap: 8px; align-items: center; }
+  select, .small-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  select { flex: 1; }
+  .flashcard {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    min-height: 205px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+  }
+  .card-counter { position: absolute; top: 12px; left: 16px; font-size: 12px; color: var(--muted); }
+  .word-en { font-size: 27px; font-weight: 700; margin-bottom: 6px; }
+  .word-tr { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+  .word-ru {
+    font-size: 19px;
+    color: #ffccd5;
+    font-weight: 600;
+    padding-top: 12px;
+    border-top: 1px dashed var(--card-border);
+    width: 85%;
+  }
+  .hidden { display: none !important; }
+  .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-repeat, .btn-know {
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-repeat { background: #591826; border: 1px solid #9e2a43; }
+  .btn-know { background: #16593d; border: 1px solid #289668; }
+  .quiz-options { display: flex; flex-direction: column; gap: 9px; }
+  .quiz-opt {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .quiz-opt.correct { background: #16593d; border-color: #289668; }
+  .quiz-opt.wrong { background: #6b1424; border-color: #d92648; }
+  .chat-messages {
+    flex: 1;
+    min-height: 230px;
+    max-height: 340px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    background: #12121a;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+  }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; }
+  .msg.cain { align-self: flex-start; background: #1e1c2b; border: 1px solid #35304d; color: #f0eff7; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+  .clickable-word { cursor: pointer; border-bottom: 1px dotted rgba(255, 143, 163, 0.5); }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  .chat-input-row button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .word-modal {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1b1b29;
+    border: 1px solid var(--accent);
+    padding: 14px 16px;
+    border-radius: 14px;
+    width: 92%;
+    max-width: 400px;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .import-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    padding: 16px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .import-box p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hearts-box">
+    <span>❤️ <span id="heartCount">0</span></span>
+    <span class="affection-badge" id="affectionStage">Холод</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tab-cards" onclick="switchTab('cards')">Карточки</button>
+    <button class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')">Тест</button>
+    <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">Чат</button>
+    <button class="tab-btn" id="tab-import" onclick="switchTab('import')">+Слова</button>
+  </div>
+</header>
+<div class="cain-stage" id="cainStage">
+  <div class="emotion-popup" id="emotionPopup">...</div>
+  <svg class="cain-avatar" onclick="switchTab('chat')" viewBox="0 0 200 200">
+    <g class="wing-left">
+      <path d="M85 110 C35 70, 10 95, 22 135 C35 125, 55 130, 80 130 Z" fill="#e6e8f0" opacity="0.92"/>
+      <path d="M80 120 C25 110, 15 145, 38 165 C50 150, 65 145, 85 138 Z" fill="#cfd4e6" opacity="0.85"/>
+    </g>
+    <g class="wing-right">
+      <path d="M115 110 C165 70, 190 95, 178 135 C165 125, 145 130, 120 130 Z" fill="#e6e8f0" opacity="0.92"/>
+      <path d="M120 120 C175 110, 185 145, 162 165 C150 150, 135 145, 115 138 Z" fill="#cfd4e6" opacity="0.85"/>
+    </g>
+    <path d="M62 185 L75 135 L125 135 L138 185 Z" fill="#181822"/>
+    <path d="M72 135 L100 158 L128 135 L122 125 L100 142 L78 125 Z" fill="#262636" stroke="#b81d38" stroke-width="1.5"/>
+    <rect x="91" y="114" width="18" height="24" rx="4" fill="#f3dfd6"/>
+    <path d="M75 75 C75 55, 125 55, 125 75 L123 102 C123 115, 100 123, 100 123 C100 123, 77 115, 77 102 Z" fill="#f7e6de"/>
+    <path id="browL" d="M79 84 L93 87" stroke="#5e5c6b" stroke-width="2.2" stroke-linecap="round"/>
+    <path id="browR" d="M121 84 L107 87" stroke="#5e5c6b" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="87" cy="91" rx="4.5" ry="3.2" fill="#e61938"/>
+    <ellipse cx="113" cy="91" rx="4.5" ry="3.2" fill="#e61938"/>
+    <circle cx="88" cy="90" r="1.2" fill="#fff"/>
+    <circle cx="114" cy="90" r="1.2" fill="#fff"/>
+    <path id="mouth" d="M94 109 Q100 108 106 109" stroke="#b07d76" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M70 85 C66 56, 86 42, 102 44 C122 44, 136 58, 131 86 L124 72 L117 85 L109 68 L100 84 L91 68 L83 84 L76 72 Z" fill="#f4f5fa"/>
+    <g id="angerMark" class="hidden" stroke="#ff1e42" stroke-width="2.5" fill="none" stroke-linecap="round">
+```html
+<main>
+  <div id="screen-cards" class="screen active">
+    <div class="controls-row">
+      <select id="blockSelect" onchange="changeBlock()"></select>
+      <button class="small-btn" onclick="shuffleCards()">🔀 Перемешать</button>
+    </div>
+    <div class="flashcard" onclick="flipCard()">
+      <span class="card-counter" id="cardCounter">1 / 21</span>
+      <div class="word-en" id="cardEn">pecks</div>
+      <div class="word-tr" id="cardTr">[peks]</div>
+      <div class="word-ru hidden" id="cardRu">клюёт / быстрые поцелуи</div>
+    </div>
+    <div class="action-buttons">
+      <button class="btn-repeat" onclick="handleCardAnswer(false)">Повторить</button>
+      <button class="btn-know" onclick="handleCardAnswer(true)">Знаю</button>
+    </div>
+  </div>
+  <div id="screen-quiz" class="screen">
+    <div class="controls-row">
+      <select id="quizBlockSelect" onchange="startQuiz()"></select>
+    </div>
+    <div class="flashcard" style="min-height: 130px; cursor: default;">
+      <div class="word-en" id="quizWord">audacity</div>
+      <div class="word-tr" id="quizTr">[ɔːˈdæsəti]</div>
+    </div>
+    <div class="quiz-options" id="quizOptions"></div>
+  </div>
+  <div id="screen-chat" class="screen">
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Write to Cain in English..." onkeydown="if(event.key==='Enter') sendMessage()">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+  <div id="screen-import" class="screen">
+    <div class="import-box">
+      <h3>Загрузить ваш словарь (167 слов)</h3>
+      <p>Выберите файл <b>.csv</b> или <b>.txt</b> (формат: слово ; транскрипция ; перевод или слово ; перевод). Слова разобьются на блоки по 25 штук и сохранятся в памяти.</p>
+      <input type="file" id="fileInput" accept=".csv,.txt" onchange="importFile(event)">
+      <p id="importStatus" style="color: #289668; font-weight: 600;"></p>
+      <button class="small-btn" onclick="resetDictionary()" style="margin-top: 8px; color: #ff8fa3;">Сбросить к базовому словарю</button>
+    </div>
+  </div>
+</main>
+<div id="wordModal" class="word-modal hidden">
+  <div>
+    <div style="font-weight: 700; font-size: 16px;" id="modalWord">word</div>
+    <div style="font-size: 13px; color: #ffccd5;" id="modalTrans">перевод...</div>
+  </div>
+  <div style="display: flex; gap: 6px;">
+    <button class="small-btn" style="background: var(--accent); border: none;" onclick="addModalWordToDict()">+ В словарь</button>
+    <button class="small-btn" onclick="closeWordModal()">✕</button>
+  </div>
+</div>
+<script>
+const DEFAULT_WORDS = [
+  { en: "pecks", tr: "[peks]", ru: "клюёт / быстрые поцелуи" },
+  { en: "crisp", tr: "[krɪsp]", ru: "хрустящий / свежий, бодрящий" },
+  { en: "expeditiously", tr: "[ˌekspəˈdɪʃəsli]", ru: "быстро, оперативно" },
+  { en: "inwardly", tr: "[ˈɪnwədli]", ru: "внутренне, про себя" },
+  { en: "intimate", tr: "[ˈɪntɪmət]", ru: "близкий, сокровенный" },
+  { en: "snag", tr: "[snæɡ]", ru: "загвоздка, препятствие" },
+  { en: "hefted", tr: "[ˈheftɪd]", ru: "приподнял (оценивая вес)" },
+  { en: "dangle", tr: "[ˈdæŋɡl]", ru: "свисать, болтаться" },
+  { en: "secure", tr: "[sɪˈkjʊə]", ru: "надёжный / закрепить" },
+  { en: "retaliation", tr: "[rɪˌtæliˈeɪʃn]", ru: "возмездие, ответный удар" },
+  { en: "pretenses", tr: "[prɪˈtensɪz]", ru: "притворство, предлоги" },
+  { en: "snicker", tr: "[ˈsnɪkə]", ru: "хихикать, усмехаться" },
+  { en: "regather", tr: "[ˌriːˈɡæðə]", ru: "снова собраться (с силами)" },
+  { en: "audacity", tr: "[ɔːˈdæsəti]", ru: "дерзость, смелость" },
+  { en: "scowl", tr: "[skaʊl]", ru: "хмурый взгляд / хмуриться" },
+  { en: "animosity", tr: "[ˌænɪˈmɒsəti]", ru: "враждебность, неприязнь" },
+  { en: "demise", tr: "[dɪˈmaɪz]", ru: "кончина, гибель" },
+  { en: "usher", tr: "[ˈʌʃə]", ru: "провожать, возвещать" },
+  { en: "twinge", tr: "[twɪndʒ]", ru: "острая боль / укол (совести)" },
+  { en: "disperse", tr: "[dɪˈspɜːs]", ru: "рассеиваться, разгонять" },
+  { en: "barrings", tr: "[ˈbærɪŋz]", ru: "преграды, запреты" }
+];
+let dictionary = JSON.parse(localStorage.getItem('cain_dict')) || DEFAULT_WORDS;
+let hearts = parseInt(localStorage.getItem('cain_hearts')) || 0;
+let currentBlockWords = [];
+let currentIndex = 0;
+let isFlipped = false;
+let popupTimer = null;
+let selectedModalWord = { en: "", ru: "" };
+
+function init() {
+  updateHeartsUI();
+  populateBlockSelects();
+  changeBlock();
+  addChatMessage("cain", getCainGreeting());
+}
+function updateHeartsUI() {
+  document.getElementById('heartCount').textContent = hearts;
+  const badge = document.getElementById('affectionStage');
+  if (hearts < 25) badge.textContent = "Холод";
+  else if (hearts < 60) badge.textContent = "Интерес";
+  else badge.textContent = "Смягчение";
+  localStorage.setItem('cain_hearts', hearts);
+}
+function triggerCainReaction(isGood) {
+  const stage = document.getElementById('cainStage');
+  const popup = document.getElementById('emotionPopup');
+  const anger = document.getElementById('angerMark');
+  const browL = document.getElementById('browL');
+  const browR = document.getElementById('browR');
+  const mouth = document.getElementById('mouth');
+  clearTimeout(popupTimer);
+  stage.classList.remove('angry-aura', 'happy-aura');
+  void stage.offsetWidth;
+  const goodLines = ["Not entirely hopeless.", "Acceptable. Keep going.", "Hmm. You remembered.", "Good. Don't get arrogant."];
+  const badLines = ["Are you even trying?", "Pathetic. Focus.", "My patience is wearing thin.", "Again. Do not disappoint me."];
+  if (isGood) {
+    stage.classList.add('happy-aura');
+    anger.classList.add('hidden');
+    browL.setAttribute('d', 'M79 85 L93 85');
+    browR.setAttribute('d', 'M121 85 L107 85');
+    mouth.setAttribute('d', 'M94 109 Q100 112 106 109');
+    popup.textContent = "❤️ " + goodLines[Math.floor(Math.random() * goodLines.length)];
+  } else {
+    stage.classList.add('angry-aura');
+    anger.classList.remove('hidden');
+    browL.setAttribute('d', 'M79 81 L93 89');
+    browR.setAttribute('d', 'M121 81 L107 89');
+    mouth.setAttribute('d', 'M94 111 Q100 107 106 111');
+    popup.textContent = "💢 " + badLines[Math.floor(Math.random() * badLines.length)];
+  }
+  popup.classList.add('show');
+  popupTimer = setTimeout(() => {
+    popup.classList.remove('show');
+    anger.classList.add('hidden');
+    browL.setAttribute('d', 'M79 84 L93 87');
+    browR.setAttribute('d', 'M121 84 L107 87');
+    mouth.setAttribute('d', 'M94 109 Q100 108 106 109');
+  }, 1100);
+}
+function populateBlockSelects() {
+  const blockSize = 25;
+  const totalBlocks = Math.ceil(dictionary.length / blockSize);
+  const selects = [document.getElementById('blockSelect'), document.getElementById('quizBlockSelect')];
+  selects.forEach(sel => {
+    sel.innerHTML = `<option value="all">Все слова (${dictionary.length})</option>`;
+    for (let i = 0; i < totalBlocks; i++) {
+      const start = i * blockSize + 1;
+      const end = Math.min((i + 1) * blockSize, dictionary.length);
+      sel.innerHTML += `<option value="${i}">Блок ${i + 1} (${start}–${end})</option>`;
+    }
+  });
+}
+function getWordsBySelectValue(val) {
+  if (val === 'all') return [...dictionary];
+  const idx = parseInt(val);
+  return dictionary.slice(idx * 25, (idx + 1) * 25);
+}
+function changeBlock() {
+  currentBlockWords = getWordsBySelectValue(document.getElementById('blockSelect').value);
+  currentIndex = 0;
+  renderCard();
+}
+function shuffleCards() {
+  currentBlockWords.sort(() => Math.random() - 0.5);
+  currentIndex = 0;
+  renderCard();
+}
+function renderCard() {
+  if (!currentBlockWords.length) return;
+  const w = currentBlockWords[currentIndex];
+  isFlipped = false;
+  document.getElementById('cardCounter').textContent = `${currentIndex + 1} / ${currentBlockWords.length}`;
+  document.getElementById('cardEn').textContent = w.en;
+  document.getElementById('cardTr').textContent = w.tr || "";
+  document.getElementById('cardRu').textContent = w.ru;
+  document.getElementById('cardRu').classList.add('hidden');
+}
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardRu').classList.toggle('hidden', !isFlipped);
+}
+function handleCardAnswer(known) {
+  if (known) {
+    hearts++;
+    updateHeartsUI();
+    triggerCainReaction(true);
+  } else {
+    triggerCainReaction(false);
+  }
+  currentIndex = (currentIndex + 1) % currentBlockWords.length;
+  renderCard();
+}
+function startQuiz() {
+  const pool = getWordsBySelectValue(document.getElementById('quizBlockSelect').value);
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('quizWord').textContent = target.en;
+  document.getElementById('quizTr').textContent = target.tr || "";
+  let choices = [target.ru];
+  while (choices.length < Math.min(4, dictionary.length)) {
+    const rand = dictionary[Math.floor(Math.random() * dictionary.length)].ru;
+    if (!choices.includes(rand)) choices.push(rand);
+  }
+  choices.sort(() => Math.random() - 0.5);
+  const container = document.getElementById('quizOptions');
+  container.innerHTML = "";
+  choices.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      if (opt === target.ru) {
+        btn.classList.add('correct');
+        hearts++;
+        updateHeartsUI();
+        triggerCainReaction(true);
+        setTimeout(startQuiz, 600);
+      } else {
+        btn.classList.add('wrong');
+        triggerCainReaction(false);
+      }
+    };
+    container.appendChild(btn);
+  });
+}
+function getCainGreeting() {
+  if (hearts < 25) return "You are here to study, not to waste my time. Speak.";
+  if (hearts < 60) return "Back again? At least you show some persistence. What do you want?";
+  return "I was wondering when you would return. Let's see what you've learned today.";
+}
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+const text = input.value.trim();
+if (!text) return;
+addChatMessage("user", text);
+input.value = "";
+setTimeout(() => { addChatMessage("cain", generateCainReply(text)); }, 300);
+}
+function generateCainReply(userText) {
+const lower = userText.toLowerCase();
+const randomWord = dictionary[Math.floor(Math.random() * dictionary.length)];
+if (lower.includes("wing") || lower.includes("feather")) {
+return hearts >= 25 ? "Do not touch my wings without permission. Though... I suppose you have earned a closer look." : "Keep your hands to yourself. My wings are none of your concern.";
+}
+if (lower.includes("love") || lower.includes("heart") || lower.includes("like")) {
+return hearts >= 60 ? "You speak boldly. Perhaps my animosity toward you has faded... slightly." : "Sentimental nonsense. Earn more progress before speaking like that.";
+}
+if (lower.includes("word") || lower.includes("test") || lower.includes("quiz")) {
+return Define "${randomWord.en}" for me right now, or go back to your flashcards.;
+}
+const stage1 = [Your audacity is impressive, yet your vocabulary still needs work. Look up "${randomWord.en}"., "Speak with purpose. Every second wasted is a step closer to your demise.", "I do not care for idle chatter. Prove your diligence first."];
+const stage2 = [Interesting point. Still, do not let that snag your focus. Do you remember "${randomWord.en}"?, "You are slightly less irritating than before. Keep practicing.", "Hmph. Tell me more, if you can phrase it properly."];
+const stage3 = [I find myself looking forward to these quiet moments with you. By the way, remember "${randomWord.en}"?, "You have proven your worth. Ask whatever you wish, I am listening.", "Even in this bleak world, your persistence is... refreshing."];
+const pool = hearts < 25 ? stage1 : (hearts < 60 ? stage2 : stage3);
+return pool[Math.floor(Math.random() * pool.length)];
+}
+function addChatMessage(sender, text) {
+const box = document.getElementById('chatMessages');
+const div = document.createElement('div');
+div.className = msg ${sender};
+if (sender === 'cain') {
+text.split(/(\s+)/).forEach(part => {
+const clean = part.replace(/[^a-zA-Z'-]/g, '');
+if (clean.length > 1) {
+const span = document.createElement('span');
+span.className = 'clickable-word';
+span.textContent = part;
+span.onclick = () => inspectWord(clean);
+div.appendChild(span);
+} else {
+div.appendChild(document.createTextNode(part));
+}
+});
+} else {
+div.textContent = text;
+}
+box.appendChild(div);
+box.scrollTop = box.scrollHeight;
+}
+async function inspectWord(word) {
+const modal = document.getElementById('wordModal');
+document.getElementById('modalWord').textContent = word;
+document.getElementById('modalTrans').textContent = "Перевод...";
+modal.classList.remove('hidden');
+const localMatch = dictionary.find(w => w.en.toLowerCase() === word.toLowerCase());
+if (localMatch) {
+selectedModalWord = { en: localMatch.en, ru: localMatch.ru };
+document.getElementById('modalTrans').textContent = ${localMatch.tr} ${localMatch.ru};
+return;
+}
+try {
+const res = await fetch(https://translated.net{encodeURIComponent(word)}&langpair=en|ru);
+const data = await res.json();
+const trans = data.responseData.translatedText || "Не найдено";
+selectedModalWord = { en: word.toLowerCase(), ru: trans.toLowerCase() };
+document.getElementById('modalTrans').textContent = trans.toLowerCase();
+} catch (e) {
+selectedModalWord = { en: word.toLowerCase(), ru: "перевод не загружен" };
+document.getElementById('modalTrans').textContent = "Нет сети для автоперевода";
+}
+}
+function addModalWordToDict() {
+if (!selectedModalWord.en) return;
+if (!dictionary.some(w => w.en.toLowerCase() === selectedModalWord.en)) {
+dictionary.push({ en: selectedModalWord.en, tr: "", ru: selectedModalWord.ru });
+localStorage.setItem('cain_dict', JSON.stringify(dictionary));
+populateBlockSelects();
+}
+closeWordModal();
+}
+function closeWordModal() {
+document.getElementById('wordModal').classList.add('hidden');
+}
+function importFile(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+const lines = e.target.result.split(/\r?\n/);
+const imported = [];
+lines.forEach(line => {
+if (!line.trim()) return;
+const sep = line.includes(';') ? ';' : (line.includes('\t') ? '\t' : ',');
+const parts = line.split(sep).map(p => p.trim().replace(/^"|"$/g, ''));
+if (parts.length >= 3 && parts[0].toLowerCase() !== 'word') {
+imported.push({ en: parts[0], tr: parts[1], ru: parts.slice(2).join(', ') });
+} else if (parts.length === 2 && parts[0].toLowerCase() !== 'word') {
+imported.push({ en: parts[0], tr: "", ru: parts[1] });
+}
+});
+if (imported.length > 0) {
+dictionary = imported;
+localStorage.setItem('cain_dict', JSON.stringify(dictionary));
+populateBlockSelects();
+changeBlock();
+document.getElementById('importStatus').textContent = Успешно загружено слов: ${imported.length}!;
+} else {
+document.getElementById('importStatus').textContent = "Не удалось распознать строки в файле.";
+}
+};
+reader.readAsText(file, 'UTF-8');
+}
+function resetDictionary() {
+dictionary = [...DEFAULT_WORDS];
+localStorage.setItem('cain_dict', JSON.stringify(dictionary));
+populateBlockSelects();
+changeBlock();
+document.getElementById('importStatus').textContent = "Словарь сброшен к базовым 21 словам.";
+}
+function switchTab(tab) {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById(tab-${tab}).classList.add('active');
+document.getElementById(screen-${tab}).classList.add('active');
+if (tab === 'quiz') startQuiz();
+}
+init();
